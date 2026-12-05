@@ -1,0 +1,14 @@
+<Project>
+  <!-- Tüm projelere uygulanan ortak ayarlar. Bir proje kendi .csproj'unda bunları ezebilir. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+
+    <!-- Analyzer ve derleyici uyarıları hata sayılır (CLAUDE.md, kod standartları). -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+</Project>
