@@ -1,0 +1,4 @@
+# Sadece test projeleri için analyzer istisnaları.
+[*.cs]
+# Test isimlerinde alt çizgi okunabilirlik için kullanılır: Method_Condition_Result
+dotnet_diagnostic.CA1707.severity = none
