@@ -13,6 +13,8 @@ Bu projeyi bitirmek kadar, içindeki her kararı **anlamak ve mülakatta savunab
 
 ## Çalışma kuralları
 
+**Yanıtların kısa olsun.** Uzun tablo ve açıklama sadece büyük kararlarda. Merak edersem ben sorarım.
+
 ### 0. Bilmem gereken konuyu önceden haber ver
 
 Konuları derinlemesine ayrı bir yerde (Claude sohbetinde) çalışıyorum. Senin görevin konu anlatmak değil, **hangi konuyu bilmem gerektiğini zamanında söylemek.**
@@ -40,16 +42,12 @@ Yol haritasındaki karşılığı: Aşama 4
 
 ### 1. Kararı ben veririm
 
-Önemli bir tasarım veya teknoloji kararından önce (yeni bir kütüphane, veri modeli, servis sınırı, iletişim şekli, tutarlılık yaklaşımı vb.):
+Kararlar ikiye ayrılır:
 
-- En az iki seçenek sun.
-- Her seçenek için artıları, eksileri ve hangi durumda tercih edileceğini kısa bir tabloyla göster.
-- Kendi önerini ve gerekçesini söyle.
-- **Kararımı bekle.** Ben seçmeden uygulamaya geçme.
+- **Büyük kararlar** (servis sınırları, iletişim şekli, mesajlaşma teknolojisi, tutarlılık yaklaşımı, saga yapısı, veri modeli gibi geri dönmesi zor olanlar): en fazla 2–3 seçenek, kısa bir tablo ve önerin. **Kararı ben veririm;** ben seçmeden uygulamaya geçme.
+- **Küçük kararlar** (proje yapısı detayları, isimlendirme, paket seçimi, config gibi): kendin karar ver, tek cümleyle ne seçtiğini ve nedenini söyle, devam et. Sadece küçük kararlar için ADR yazma.
 
-Küçük, geri alınması kolay ayrıntılarda (isimlendirme, dosya yeri) bunu yapmana gerek yok; makul olanı yap ve söyle.
-
-### 2. Her kararı ADR olarak kaydet
+### 2. Büyük kararları ADR olarak kaydet
 
 Karar verildikten sonra `docs/adr/NNNN-kisa-baslik.md` olarak bir ADR taslağı yaz (numaralar sırayla artar). Şablon:
 
@@ -69,12 +67,7 @@ ADR'yi benim söylediğim gerekçelerle yaz; benim söylemediğim bir gerekçeyi
 
 ### 3. Her değişiklikten sonra "neden"i açıkla
 
-Bir iş bitince yanıtının sonuna kısa bir bölüm ekle:
-
-- **Ne yaptık:** bir iki cümle
-- **Neden böyle:** asıl gerekçe
-- **Başka nasıl yapılırdı:** en az bir alternatif ve neden seçilmediği
-- **Ne zaman bozulur:** bu çözümün sınırı veya riski
+Bir iş bitince yanıtının sonuna **toplamda en fazla 4 satırlık** bir bölüm ekle: ne yaptık, neden böyle, başka nasıl yapılırdı, ne zaman bozulur.
 
 ### 4. Öğrenme notlarını tut
 
@@ -133,13 +126,16 @@ Ben açıkça "sen yaz" dersem yazabilirsin, ama her önemli satırın ne yaptı
 
 ## Komutlar
 
-> Proje iskeleti kurulduğunda bu bölümü güncelle.
-
 ```bash
-docker compose -f deploy/docker-compose.yml up -d   # Lokal altyapı
-dotnet build
-dotnet test
+cp deploy/.env.example deploy/.env                  # İlk kurulumda, şifreleri doldur
+docker compose -f deploy/docker-compose.yml up -d   # Postgres (5433), Redis (6380), restaurant-api (5101)
+dotnet build FoodDispatch.slnx
+dotnet test --solution FoodDispatch.slnx            # Microsoft.Testing.Platform (global.json)
+dotnet format FoodDispatch.slnx --verify-no-changes # CI'daki format kontrolü
 ```
+
+- Yeni servis eklerken: `.github/workflows/ci.yml` içine path filtresi ve job, `tests/ArchitectureTests` içine Domain assembly'si, `deploy/postgres/init/` içine DB script'i eklenir.
+- Branch protection'da zorunlu kontrol sadece `ci-passed` job'ıdır.
 
 ## Yapılmayacaklar
 
