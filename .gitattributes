@@ -1,0 +1,7 @@
+# Repoda satır sonları LF olarak saklanır; checkout'ta işletim sistemine göre çevrilir.
+* text=auto
+
+# Linux container'larda ve CI'da çalışan dosyalar her zaman LF kalmalı.
+*.sh   text eol=lf
+*.yml  text eol=lf
+*.yaml text eol=lf
