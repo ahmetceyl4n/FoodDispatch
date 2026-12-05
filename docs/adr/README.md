@@ -32,3 +32,6 @@ Bu kararı hangi koşulda yeniden düşünürüz?
 
 | No | Başlık | Durum |
 | --- | --- | --- |
+| [0001](0001-monorepo-tek-solution.md) | Monorepo, kökte tek solution | Kabul edildi |
+| [0002](0002-buildingblocks-domain-ve-infrastructure.md) | BuildingBlocks'un Domain ve Infrastructure olarak ikiye bölünmesi | Kabul edildi |
+| [0003](0003-lokal-postgres-tek-container.md) | Lokal geliştirmede tek Postgres container'ı, servis başına veritabanı ve kullanıcı | Kabul edildi |
