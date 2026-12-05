@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Aynı branch'e yeni push gelirse eski çalışmayı iptal et.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  # Hangi servisin değiştiğini bulur. Workflow her zaman çalışır, servis job'ları gerekirse atlanır.
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      restaurant: ${{ steps.filter.outputs.restaurant }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            shared: &shared
+              - 'src/BuildingBlocks/**'
+              - 'Directory.*.props'
+              - 'global.json'
+              - '.github/workflows/**'
+            restaurant:
+              - *shared
+              - 'src/Services/Restaurant/**'
+              - 'tests/Restaurant/**'
+
+  # Her PR'da: format kontrolü, tüm solution'ın build'i ve mimari testler.
+  common:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet restore FoodDispatch.slnx
+      - run: dotnet format FoodDispatch.slnx --verify-no-changes --no-restore
+      - run: dotnet build FoodDispatch.slnx -c Release --no-restore
+      - run: dotnet test --project tests/ArchitectureTests -c Release --no-build
+
+  restaurant:
+    needs: changes
+    if: needs.changes.outputs.restaurant == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet build src/Services/Restaurant/Restaurant.Api -c Release
+      - name: Test
+        # Restoran test projeleri 1. adımda eklenecek; o zamana kadar bu adım atlanır.
+        run: |
+          shopt -s nullglob
+          projects=(tests/Restaurant/*/*.csproj)
+          if [ ${#projects[@]} -eq 0 ]; then echo "Henüz test projesi yok"; exit 0; fi
+          for p in "${projects[@]}"; do dotnet test --project "$p" -c Release; done
+      - name: Docker image build
+        run: docker build -f src/Services/Restaurant/Restaurant.Api/Dockerfile -t restaurant-api:${{ github.sha }} .
+
+  # Branch protection'da zorunlu tutulan TEK kontrol. Atlanan servis job'ları başarı sayılır.
+  ci-passed:
+    if: always()
+    needs: [changes, common, restaurant]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Tüm job'lar başarılı veya atlandı mı?
+        run: |
+          if [ "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}" = "true" ]; then
+            echo "Bir job başarısız oldu veya iptal edildi"; exit 1
+          fi
