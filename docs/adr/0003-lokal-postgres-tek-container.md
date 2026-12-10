@@ -13,7 +13,7 @@ Her servisin kendi veritabanı olmalı ve servisler birbirinin veritabanına eri
 A seçildi (Claude'un önerisi kabul edildi). İmaj PostGIS ve TimescaleDB'yi birlikte içeren `timescale/timescaledb-ha`.
 
 ## Sonuçlar
-- Her servisin kendi kullanıcısı var ve sadece kendi veritabanına `CONNECT` yetkisi bulunuyor; `PUBLIC`'in bağlanma yetkisi kaldırılıyor. Bir servis yanlış connection string kullanırsa bağlantı reddedilir.
+- Her servisin kendi kullanıcısı var ve sadece kendi veritabanına `CONNECT` yetkisi bulunuyor. `PUBLIC` rolünün bağlanma yetkisi hem servis veritabanlarından hem de `postgres` ve `template1` veritabanlarından kaldırılıyor. Bir servis yanlış connection string kullanırsa bağlantı reddedilir.
 - Container çökerse tüm servislerin veritabanı gider; lokalde bu kabul edilebilir.
 - Uzantılar (PostGIS, TimescaleDB) sadece onlara ihtiyaç duyan servisin veritabanında açılır.
 
