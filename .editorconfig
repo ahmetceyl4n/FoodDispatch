@@ -1,0 +1,5 @@
+root = true
+
+[*.cs]
+# Proje sadece C#; VB.NET anahtar kelimeleriyle (Error, Next...) çakışma önemsiz.
+dotnet_diagnostic.CA1716.severity = none
