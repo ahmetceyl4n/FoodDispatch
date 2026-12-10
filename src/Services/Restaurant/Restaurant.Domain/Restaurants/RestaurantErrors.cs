@@ -1,0 +1,30 @@
+using BuildingBlocks.Domain;
+
+namespace Restaurant.Domain.Restaurants;
+
+public static class RestaurantErrors
+{
+    // Validation: girdi bozuk (400)
+    public static readonly Error EmptyName =
+        Error.Validation("Restaurant.EmptyName", "Ad boş olamaz.");
+    public static readonly Error InvalidPrice =
+        Error.Validation("Restaurant.InvalidPrice", "Fiyat sıfırdan büyük olmalı ve en fazla 2 ondalık basamak içermeli.");
+    public static readonly Error InvalidCurrency =
+        Error.Validation("Restaurant.InvalidCurrency", "Para birimi 3 harfli ISO kodu olmalı (ör. TRY).");
+    public static readonly Error InvalidLocation =
+        Error.Validation("Restaurant.InvalidLocation", "Enlem -90..90, boylam -180..180 aralığında olmalı.");
+
+    // Conflict: kural mevcut durumla çelişiyor (409)
+    public static readonly Error DuplicateMenuItem =
+        Error.Conflict("Restaurant.DuplicateMenuItem", "Bu isimde bir ürün zaten var.");
+    public static readonly Error NoAvailableItems =
+        Error.Conflict("Restaurant.NoAvailableItems", "Satılabilir ürünü olmayan restoran açılamaz.");
+    public static readonly Error LastAvailableItem =
+        Error.Conflict("Restaurant.LastAvailableItem", "Açık restoranın son satılabilir ürünü kapatılamaz.");
+    public static readonly Error CurrencyMismatch =
+        Error.Conflict("Restaurant.CurrencyMismatch", "Menüdeki tüm fiyatlar aynı para biriminde olmalı.");
+
+    // NotFound: aranan şey yok (404)
+    public static readonly Error MenuItemNotFound =
+        Error.NotFound("Restaurant.MenuItemNotFound", "Menü ürünü bulunamadı.");
+}
