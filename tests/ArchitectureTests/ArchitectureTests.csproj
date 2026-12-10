@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="NetArchTest.Rules" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Denetlenecek assembly'ler test çıktısına kopyalansın diye referans veriliyor. -->
+    <ProjectReference Include="..\..\src\BuildingBlocks\BuildingBlocks.Domain\BuildingBlocks.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Services\Restaurant\Restaurant.Domain\Restaurant.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Services\Restaurant\Restaurant.Contracts\Restaurant.Contracts.csproj" />
+  </ItemGroup>
+</Project>

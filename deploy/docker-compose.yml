@@ -1,0 +1,51 @@
+# Lokal geliştirme ortamı. Kullanım:
+#   cp deploy/.env.example deploy/.env   (şifreleri doldur)
+#   docker compose -f deploy/docker-compose.yml up -d
+name: fooddispatch
+
+services:
+  # Tek Postgres container'ı, servis başına ayrı veritabanı ve kullanıcı (ADR-0003).
+  # timescaledb-ha imajı TimescaleDB ve PostGIS'i birlikte içerir.
+  postgres:
+    image: timescale/timescaledb-ha:pg18-ts2.32
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?deploy/.env dosyasında POSTGRES_PASSWORD tanımlı olmalı}
+      RESTAURANT_DB_PASSWORD: ${RESTAURANT_DB_PASSWORD:?deploy/.env dosyasında RESTAURANT_DB_PASSWORD tanımlı olmalı}
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/home/postgres/pgdata            # bu imajın veri dizini /var/lib/postgresql değil
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro   # sadece volume boşken (ilk açılışta) çalışır
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:8-alpine
+    ports:
+      - "6380:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  restaurant-api:
+    build:
+      context: ..                                # Directory.*.props ve BuildingBlocks'a erişmek için repo kökü
+      dockerfile: src/Services/Restaurant/Restaurant.Api/Dockerfile
+    environment:
+      ConnectionStrings__RestaurantDb: "Host=postgres;Database=restaurant;Username=restaurant_svc;Password=${RESTAURANT_DB_PASSWORD}"
+      ConnectionStrings__Redis: "redis:6379"
+    ports:
+      - "5101:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  pgdata:

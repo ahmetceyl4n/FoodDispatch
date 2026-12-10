@@ -1,0 +1,11 @@
+<Project>
+  <!-- Central Package Management: paket sürümleri sadece burada yazılır,
+       .csproj dosyalarında <PackageReference Include="..." /> sürümsüz kullanılır. -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup Label="Test">
+    <PackageVersion Include="xunit.v3" Version="4.0.4" />
+    <PackageVersion Include="NetArchTest.Rules" Version="1.3.2" />
+  </ItemGroup>
+</Project>
