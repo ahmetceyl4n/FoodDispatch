@@ -1,6 +1,6 @@
 # Context map
 
-Bounded context'ler arasındaki ilişkiler (ADR-0004). Oklar upstream'den downstream'e, yani olayı yayınlayandan dinleyene doğru gider. İletişimin teknik şekli (senkron veya Kafka) ayrı bir ADR'de karara bağlanacak.
+Bounded context'ler arasındaki ilişkiler (ADR-0004). Oklar upstream'den downstream'e, yani olayı yayınlayandan dinleyene doğru gider. İletişimin şekli ADR-0005'te: menü ve fiyat sorgusu REST ile, diğer tüm ilişkiler Kafka olaylarıyla.
 
 ```mermaid
 flowchart LR
@@ -37,4 +37,4 @@ flowchart LR
 ## Açık sorular
 
 - **CourierMatching yakındaki kuryeleri nereden bulur?** Location, son konumları Redis GEO'da tutacak. Matching bu Redis'i doğrudan okursa "servisler birbirinin verisine erişmez" kuralı delinir. Seçenekler: Matching olayları dinleyip kendi GEO indeksini tutar, ya da Location bir "yakındaki kuryeler" API'si sunar. Adım 4'ün başında karara bağlanacak.
-- **Ordering menüyü nasıl alır?** Sipariş anında Restaurant'a senkron bir çağrı mı yapar, yoksa `MenuUpdated` olaylarıyla yerel bir kopya mı tutar? Servisler arası iletişim ADR'sinde karara bağlanacak.
+- ~~**Ordering menüyü nasıl alır?**~~ Çözüldü (ADR-0005): sipariş anında Restaurant'a REST ile sorar, fiyatı kendi modeline kopyalar.
