@@ -64,6 +64,54 @@ public sealed class RestaurantEndpointsTests(RestaurantApiFactory factory)
     }
 
     [Fact]
+    public async Task Change_price_and_toggle_availability_are_reflected_in_get()
+    {
+        var id = await CreateRestaurantAsync();
+        var itemResponse = await _client.PostAsJsonAsync($"/restaurants/{id}/menu-items", new { name = "Ayran", price = 20m }, Ct);
+        var itemId = (await itemResponse.Content.ReadFromJsonAsync<IdResponse>(Ct))!.Id;
+        var itemUrl = $"/restaurants/{id}/menu-items/{itemId}";
+
+        (await _client.PutAsJsonAsync($"{itemUrl}/price", new { price = 25m }, Ct))
+            .StatusCode.Should().Be(HttpStatusCode.NoContent);
+        (await _client.PostAsync($"{itemUrl}/unavailable", null, Ct))
+            .StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+        var item = (await _client.GetFromJsonAsync<RestaurantResponse>($"/restaurants/{id}", Ct))!.Menu.Single();
+        item.Price.Should().Be(25m);
+        item.IsAvailable.Should().BeFalse();
+
+        (await _client.PostAsync($"{itemUrl}/available", null, Ct))
+            .StatusCode.Should().Be(HttpStatusCode.NoContent);
+        (await _client.GetFromJsonAsync<RestaurantResponse>($"/restaurants/{id}", Ct))!.Menu.Single()
+            .IsAvailable.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Unavailable_on_last_item_of_open_restaurant_returns_409()
+    {
+        var id = await CreateRestaurantAsync();
+        var itemResponse = await _client.PostAsJsonAsync($"/restaurants/{id}/menu-items", new { name = "Ayran", price = 20m }, Ct);
+        var itemId = (await itemResponse.Content.ReadFromJsonAsync<IdResponse>(Ct))!.Id;
+        await _client.PostAsync($"/restaurants/{id}/open", null, Ct);
+
+        var response = await _client.PostAsync($"/restaurants/{id}/menu-items/{itemId}/unavailable", null, Ct);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(Ct);
+        problem!.Extensions["code"]!.ToString().Should().Be("Restaurant.LastAvailableItem");
+    }
+
+    [Fact]
+    public async Task Unknown_menu_item_returns_404()
+    {
+        var id = await CreateRestaurantAsync();
+
+        var response = await _client.PostAsync($"/restaurants/{id}/menu-items/{Guid.NewGuid()}/unavailable", null, Ct);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
     public async Task Get_unknown_restaurant_returns_404()
     {
         var response = await _client.GetAsync($"/restaurants/{Guid.NewGuid()}", Ct);

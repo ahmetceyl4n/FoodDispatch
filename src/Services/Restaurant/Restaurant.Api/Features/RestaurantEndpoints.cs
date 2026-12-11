@@ -1,7 +1,10 @@
 using Restaurant.Api.Features.AddMenuItem;
+using Restaurant.Api.Features.ChangeMenuItemPrice;
 using Restaurant.Api.Features.CloseRestaurant;
 using Restaurant.Api.Features.CreateRestaurant;
 using Restaurant.Api.Features.GetRestaurant;
+using Restaurant.Api.Features.MarkMenuItemAvailable;
+using Restaurant.Api.Features.MarkMenuItemUnavailable;
 using Restaurant.Api.Features.OpenRestaurant;
 
 namespace Restaurant.Api.Features;
@@ -18,5 +21,8 @@ internal static class RestaurantEndpoints
         group.MapAddMenuItem();
         group.MapOpenRestaurant();
         group.MapCloseRestaurant();
+        group.MapMarkMenuItemUnavailable();
+        group.MapMarkMenuItemAvailable();
+        group.MapChangeMenuItemPrice();
     }
 }
