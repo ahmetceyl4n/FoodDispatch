@@ -38,3 +38,6 @@ Bu kararı hangi koşulda yeniden düşünürüz?
 | [0004](0004-servis-sinirlari.md) | Servis sınırları: altı bounded context, altı servis | Kabul edildi |
 | [0005](0005-servisler-arasi-iletisim.md) | Servisler arası iletişim: durum değişiklikleri Kafka ile, anlık okumalar REST ile | Kabul edildi |
 | [0006](0006-menu-restaurant-aggregate-icinde.md) | Menü, Restaurant aggregate'inin içinde | Kabul edildi |
+| [0007](0007-mediatr-12.md) | Slice içi akış için MediatR 12.x | Kabul edildi |
+| [0008](0008-menu-ayri-tabloda.md) | Menü ürünleri ayrı tabloda | Kabul edildi |
+| [0009](0009-aggregate-seviyesinde-optimistic-concurrency.md) | Aggregate seviyesinde optimistic concurrency | Kabul edildi |

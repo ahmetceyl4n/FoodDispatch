@@ -1,0 +1,24 @@
+using BuildingBlocks.Domain;
+using MediatR;
+using Microsoft.EntityFrameworkCore;
+using Restaurant.Api.Persistence;
+using Restaurant.Domain.Restaurants;
+
+namespace Restaurant.Api.Features.OpenRestaurant;
+
+internal sealed class OpenRestaurantHandler(RestaurantDbContext db) : IRequestHandler<OpenRestaurantCommand, Result>
+{
+    public async Task<Result> Handle(OpenRestaurantCommand command, CancellationToken cancellationToken)
+    {
+        var restaurant = await db.Restaurants.SingleOrDefaultAsync(r => r.Id == command.RestaurantId, cancellationToken);
+        if (restaurant is null)
+            return Result.Failure(RestaurantErrors.RestaurantNotFound);
+
+        var result = restaurant.Open();
+        if (result.IsFailure)
+            return result;
+
+        await db.SaveChangesAsync(cancellationToken);
+        return Result.Success();
+    }
+}

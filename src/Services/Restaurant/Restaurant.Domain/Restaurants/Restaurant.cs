@@ -24,6 +24,13 @@ namespace Restaurant.Domain.Restaurants
             IsOpen = false;
         }
 
+        // Sadece EF Core için: veritabanından okurken nesneyi bununla kurar, alanları sonra doldurur.
+        private Restaurant()
+        {
+            Name = null!;
+            Location = null!;
+        }
+
 
         public static Result<Restaurant> Create(string name, GeoLocation location)
         {

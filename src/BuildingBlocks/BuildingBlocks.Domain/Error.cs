@@ -9,7 +9,7 @@ public enum ErrorType
     Failure,    // 500: beklenmeyen ama yakalanmış hata
 }
 
-public sealed record Error(string Code, string Message, ErrorType Type)
+public record Error(string Code, string Message, ErrorType Type)
 {
     public static readonly Error None = new(string.Empty, string.Empty, ErrorType.None);
 

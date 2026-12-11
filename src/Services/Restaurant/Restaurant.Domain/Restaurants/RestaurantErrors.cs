@@ -25,6 +25,8 @@ public static class RestaurantErrors
         Error.Conflict("Restaurant.CurrencyMismatch", "Menüdeki tüm fiyatlar aynı para biriminde olmalı.");
 
     // NotFound: aranan şey yok (404)
+    public static readonly Error RestaurantNotFound =
+        Error.NotFound("Restaurant.NotFound", "Restoran bulunamadı.");
     public static readonly Error MenuItemNotFound =
         Error.NotFound("Restaurant.MenuItemNotFound", "Menü ürünü bulunamadı.");
 }

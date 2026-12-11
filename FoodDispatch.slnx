@@ -14,6 +14,7 @@
     <Project Path="tests/ArchitectureTests/ArchitectureTests.csproj" />
   </Folder>
   <Folder Name="/tests/Restaurant/">
+    <Project Path="tests/Restaurant/Restaurant.IntegrationTests/Restaurant.IntegrationTests.csproj" />
     <Project Path="tests/Restaurant/Restaurant.UnitTests/Restaurant.UnitTests.csproj" />
   </Folder>
 </Solution>
