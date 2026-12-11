@@ -47,3 +47,6 @@ app.MapHealthChecks("/health/live");
 app.MapHealthChecks("/health/ready");
 
 await app.RunAsync();
+
+// Integration testlerinde WebApplicationFactory<Program> için görünür olsun diye.
+public partial class Program;

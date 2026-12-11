@@ -1,0 +1,73 @@
+using System.Net;
+using System.Net.Http.Json;
+using FluentAssertions;
+using Microsoft.AspNetCore.Mvc;
+using Restaurant.Api.Features.GetRestaurant;
+using Xunit;
+
+namespace Restaurant.IntegrationTests;
+
+[Collection(RestaurantApiTestGroup.Name)]
+public sealed class RestaurantEndpointsTests(RestaurantApiFactory factory)
+{
+    private readonly HttpClient _client = factory.CreateClient();
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    private sealed record IdResponse(Guid Id);
+
+    private async Task<Guid> CreateRestaurantAsync(string name = "Kofteci")
+    {
+        var response = await _client.PostAsJsonAsync(
+            "/restaurants", new { name, latitude = 40.99, longitude = 29.03 }, Ct);
+        response.StatusCode.Should().Be(HttpStatusCode.Created);
+        return (await response.Content.ReadFromJsonAsync<IdResponse>(Ct))!.Id;
+    }
+
+    [Fact]
+    public async Task Create_add_item_open_then_get_returns_open_restaurant_with_menu()
+    {
+        var id = await CreateRestaurantAsync("Köfteci");
+
+        (await _client.PostAsJsonAsync($"/restaurants/{id}/menu-items", new { name = "Lahmacun", price = 100m }, Ct))
+            .StatusCode.Should().Be(HttpStatusCode.Created);
+        (await _client.PostAsync($"/restaurants/{id}/open", null, Ct))
+            .StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+        var restaurant = await _client.GetFromJsonAsync<RestaurantResponse>($"/restaurants/{id}", Ct);
+
+        restaurant!.Name.Should().Be("Köfteci");
+        restaurant.IsOpen.Should().BeTrue();
+        restaurant.Menu.Should().ContainSingle()
+            .Which.Should().Match<MenuItemResponse>(i => i.Name == "Lahmacun" && i.Price == 100m && i.Currency == "TRY");
+    }
+
+    [Fact]
+    public async Task Create_with_invalid_input_returns_400_with_field_errors()
+    {
+        var response = await _client.PostAsJsonAsync("/restaurants", new { name = "", latitude = 95, longitude = 29 }, Ct);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(Ct);
+        problem!.Errors.Keys.Should().BeEquivalentTo("Name", "Latitude");
+    }
+
+    [Fact]
+    public async Task Open_without_menu_returns_409_with_domain_error_code()
+    {
+        var id = await CreateRestaurantAsync();
+
+        var response = await _client.PostAsync($"/restaurants/{id}/open", null, Ct);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(Ct);
+        problem!.Extensions["code"]!.ToString().Should().Be("Restaurant.NoAvailableItems");
+    }
+
+    [Fact]
+    public async Task Get_unknown_restaurant_returns_404()
+    {
+        var response = await _client.GetAsync($"/restaurants/{Guid.NewGuid()}", Ct);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+}
