@@ -13,4 +13,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/ArchitectureTests/ArchitectureTests.csproj" />
   </Folder>
+  <Folder Name="/tests/Restaurant/">
+    <Project Path="tests/Restaurant/Restaurant.UnitTests/Restaurant.UnitTests.csproj" />
+  </Folder>
 </Solution>

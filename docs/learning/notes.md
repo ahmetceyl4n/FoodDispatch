@@ -25,3 +25,15 @@ Projede öğrendiğim kavramlar, neden kullandığımız ve alternatifleri. Clau
 - Neden kullandık: Workflow her zaman çalışıyor; `dorny/paths-filter` ile servis job'ları gerektiğinde atlanıyor. Zorunlu kontrol tek bir `ci-passed` job'ı; atlanan job'ları başarı, başarısız olanları hata sayıyor.
 - Alternatifler: GitHub'ın `on.pull_request.paths` filtresi (workflow hiç tetiklenmeyince zorunlu kontrol takılıyor), her şeyi her PR'da build etmek (servis sayısı arttıkça yavaşlar).
 - Mülakat sorusu: "BuildingBlocks değişince ne olur?" Ortak klasörler her servisin filtresinde var, bu yüzden tüm servisler build ve test edilir. Ortak kod servisleri birbirine bağlar; BuildingBlocks'un küçük tutulmasının bir nedeni de bu.
+
+## Static factory method + private constructor (adım 1, 2026-12-10)
+- Ne: Nesne `new` ile değil, sınıf üzerinden çağrılan statik bir metotla (`Restaurant.Create(...)`) oluşturulur. Constructor private'tır, sadece alanları doldurur; kural kontrolünü `Create` yapar ve `Result<T>` döner.
+- Neden kullandık: Constructor `Result` döndüremez, hata için tek yolu exception fırlatmaktır. Bizim kuralımız "beklenen iş hataları `Result` ile döner". Private constructor sayesinde geçersiz nesne hiç oluşamaz. `Money`, `GeoLocation` ve `Restaurant` bu deseni kullanıyor.
+- Alternatifler: Public constructor + exception (beklenen hata için exception, kuralımıza aykırı ve pahalı); public constructor + ayrı `IsValid()` (kontrolü çağırmayı unutan geçersiz nesne üretir).
+- Mülakat sorusu: "Neden constructor yerine `Create` metodu?" Constructor ya nesne döner ya exception fırlatır; "başarısız oldu, sebebi şu" diyemez. Factory metot doğrulayıp `Result` döner ve metoda bir isim verir (`Create`, ileride `Reopen` gibi). Private constructor ise kuralları atlayarak nesne oluşturmayı engeller.
+
+## Girdi doğrulaması ve domain invariant'ı (adım 1, 2026-12-10)
+- Ne: Girdi doğrulaması "istek düzgün mü?" diye sorar (boş isim, uzunluk, format); sadece isteğe bakar ve API katmanındaki validator'da durur. Domain invariant'ı "bu işlem mevcut duruma göre yapılabilir mi?" diye sorar (menüde aynı isimde ürün var mı, son satılabilir ürün mü); aggregate'in durumunu bilmeyi gerektirir ve aggregate'te durur.
+- Neden kullandık: Boş isim gibi basit kontroller iki yerde de var; bu tekrar değil, çift koruma. Domain kontrolü zorunlu, çünkü aggregate'i endpoint dışında seed verisi, consumer'lar ve testler de çağırıyor. Validator ise kullanıcı için: aggregate'i DB'den yüklemeden erken reddeder, tüm hataları birden ve alan bazında döner.
+- Alternatifler: Sadece validator (validator'ı atlayan her yoldan geçersiz veri girer); sadece domain (çalışır ama hatalar tek tek ve geç döner); durum gerektiren kuralları validator'a koymak (validator DB'ye sorgu atar, kural iki yere dağılır).
+- Mülakat sorusu: "Validator varken domain'de neden tekrar kontrol ediyorsun?" Domain son savunma hattıdır ve kim çağırırsa çağırsın kendi kuralını korur; validator ise kullanıcı deneyimi içindir. Validator silinse sistem doğru kalır, domain kontrolü silinse bozulur.

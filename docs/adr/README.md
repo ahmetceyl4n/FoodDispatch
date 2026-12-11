@@ -37,3 +37,4 @@ Bu kararı hangi koşulda yeniden düşünürüz?
 | [0003](0003-lokal-postgres-tek-container.md) | Lokal geliştirmede tek Postgres container'ı, servis başına veritabanı ve kullanıcı | Kabul edildi |
 | [0004](0004-servis-sinirlari.md) | Servis sınırları: altı bounded context, altı servis | Kabul edildi |
 | [0005](0005-servisler-arasi-iletisim.md) | Servisler arası iletişim: durum değişiklikleri Kafka ile, anlık okumalar REST ile | Kabul edildi |
+| [0006](0006-menu-restaurant-aggregate-icinde.md) | Menü, Restaurant aggregate'inin içinde | Kabul edildi |
