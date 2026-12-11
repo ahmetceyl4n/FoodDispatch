@@ -14,6 +14,13 @@ public sealed class MenuItem : Entity<Guid>
         IsAvailable = true;
     }
 
+    // Sadece EF Core için: veritabanından okurken nesneyi bununla kurar, alanları sonra doldurur.
+    private MenuItem()
+    {
+        Name = null!;
+        Price = null!;
+    }
+
     public string Name { get; }
     public Money Price { get; private set; }
     public bool IsAvailable { get; private set; }

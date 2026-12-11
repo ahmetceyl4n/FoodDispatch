@@ -39,6 +39,7 @@ services:
     environment:
       ConnectionStrings__RestaurantDb: "Host=postgres;Database=restaurant;Username=restaurant_svc;Password=${RESTAURANT_DB_PASSWORD}"
       ConnectionStrings__Redis: "redis:6379"
+      Database__MigrateOnStartup: "true"        # Tek kopya çalıştığı için açılışta migration güvenli
     ports:
       - "5101:8080"
     depends_on:
