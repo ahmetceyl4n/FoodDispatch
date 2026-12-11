@@ -1,7 +1,7 @@
 namespace BuildingBlocks.Domain;
 
 // Aggregate root bir entity'dir; ek olarak domain event'leri toplar.
-public abstract class AggregateRoot<TId> : Entity<TId>
+public abstract class AggregateRoot<TId> : Entity<TId>, IAggregateRoot
     where TId : notnull
 {
     private readonly List<IDomainEvent> _domainEvents = [];
