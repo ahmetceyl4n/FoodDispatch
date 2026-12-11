@@ -487,3 +487,6 @@ $RECYCLE.BIN/
 
 # Kişisel konu takibi (repoya girmez)
 docs/learning/topics.md
+
+# Claude Code proje talimatları: sadece lokal
+CLAUDE.md

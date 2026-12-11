@@ -1,6 +1,11 @@
 using BuildingBlocks.Domain;
+using BuildingBlocks.Infrastructure.Caching;
 using MediatR;
+using Restaurant.Api.Caching;
 
 namespace Restaurant.Api.Features.OpenRestaurant;
 
-public sealed record OpenRestaurantCommand(Guid RestaurantId) : IRequest<Result>;
+public sealed record OpenRestaurantCommand(Guid RestaurantId) : IRequest<Result>, IInvalidatesCache
+{
+    public IEnumerable<string> CacheKeys => [RestaurantCache.ById(RestaurantId)];
+}

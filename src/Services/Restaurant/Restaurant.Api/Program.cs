@@ -1,10 +1,12 @@
 using BuildingBlocks.Infrastructure.Behaviors;
+using BuildingBlocks.Infrastructure.Caching;
 using BuildingBlocks.Infrastructure.Http;
 using BuildingBlocks.Infrastructure.Persistence;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Restaurant.Api.Features;
 using Restaurant.Api.Persistence;
+using StackExchange.Redis;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,10 +15,25 @@ builder.Services.AddDbContext<RestaurantDbContext>(options => options
     .UseSnakeCaseNamingConvention() // MenuItem → menu_items, IsOpen → is_open
     .AddInterceptors(new AggregateVersionInterceptor())); // Aggregate seviyesinde concurrency (ADR-0009)
 
+// Redis cache (ADR-0010). Redis ölürse istekler beklemesin diye süreler kısa tutulur.
+builder.Services.AddStackExchangeRedisCache(options =>
+{
+    var redis = ConfigurationOptions.Parse(builder.Configuration.GetConnectionString("Redis")!);
+    redis.AbortOnConnectFail = false;              // Açılışta Redis yoksa uygulama yine kalksın, arkada bağlanmayı denesin
+    redis.ConnectTimeout = 1000;                   // Bağlanma için en fazla 1 sn bekle (varsayılan 5 sn)
+    redis.SyncTimeout = 1000;                      // Her komutun cevabı için en fazla 1 sn bekle
+    redis.AsyncTimeout = 1000;
+    redis.BacklogPolicy = BacklogPolicy.FailFast;  // Bağlantı kopukken komutları kuyrukta bekletme, hemen hata ver
+    options.ConfigurationOptions = redis;
+    options.InstanceName = "restaurant-api:";      // Redis ortak; anahtarlar diğer servislerinkiyle karışmasın
+});
+
 builder.Services.AddMediatR(cfg =>
 {
     cfg.RegisterServicesFromAssembly(typeof(Program).Assembly);
+    // Sıra önemli: önce doğrulama, sonra handler, en son başarılıysa cache silme.
     cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
+    cfg.AddOpenBehavior(typeof(CacheInvalidationBehavior<,>));
 });
 builder.Services.AddValidatorsFromAssembly(typeof(Program).Assembly, includeInternalTypes: true);
 
