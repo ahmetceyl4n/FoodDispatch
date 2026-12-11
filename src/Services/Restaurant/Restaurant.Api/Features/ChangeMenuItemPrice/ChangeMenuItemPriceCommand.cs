@@ -8,7 +8,7 @@ namespace Restaurant.Api.Features.ChangeMenuItemPrice;
 public sealed record ChangeMenuItemPriceCommand(Guid RestaurantId, Guid MenuItemId, decimal Price, string Currency)
     : IRequest<Result>, IInvalidatesCache
 {
-    public IEnumerable<string> CacheKeys => [RestaurantCacheKeys.ById(RestaurantId)];
+    public IEnumerable<string> CacheKeys => [RestaurantCache.ById(RestaurantId)];
 }
 
 // HTTP gövdesi: Id'ler URL'den gelir.

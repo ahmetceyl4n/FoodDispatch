@@ -36,7 +36,7 @@ public sealed class RestaurantCacheTests(RestaurantApiFactory factory)
 
         await client.GetAsync($"/restaurants/{id}", Ct);
 
-        (await cache.GetAsync(RestaurantCacheKeys.ById(id), Ct)).Should().NotBeNull();
+        (await cache.GetAsync(RestaurantCache.ById(id), Ct)).Should().NotBeNull();
     }
 
     [Fact]

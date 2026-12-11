@@ -7,5 +7,5 @@ namespace Restaurant.Api.Features.MarkMenuItemUnavailable;
 
 public sealed record MarkMenuItemUnavailableCommand(Guid RestaurantId, Guid MenuItemId) : IRequest<Result>, IInvalidatesCache
 {
-    public IEnumerable<string> CacheKeys => [RestaurantCacheKeys.ById(RestaurantId)];
+    public IEnumerable<string> CacheKeys => [RestaurantCache.ById(RestaurantId)];
 }

@@ -15,15 +15,12 @@ internal sealed class GetRestaurantHandler(
     RestaurantDbContext db, IDistributedCache cache, ILogger<GetRestaurantHandler> logger)
     : IRequestHandler<GetRestaurantQuery, Result<RestaurantResponse>>
 {
-    // Asıl tazelik silmeyle sağlanır; bu süre sadece silme kaçarsa diye yedek.
-    private static readonly TimeSpan CacheExpiration = TimeSpan.FromMinutes(10);
-
     public async Task<Result<RestaurantResponse>> Handle(GetRestaurantQuery query, CancellationToken cancellationToken)
     {
         var response = await cache.GetOrCreateAsync(
-            RestaurantCacheKeys.ById(query.RestaurantId),
+            RestaurantCache.ById(query.RestaurantId),
             ct => LoadFromDatabaseAsync(query.RestaurantId, ct),
-            CacheExpiration,
+            RestaurantCache.Expiration,
             logger,
             cancellationToken);
 
