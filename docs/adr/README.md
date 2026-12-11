@@ -41,3 +41,4 @@ Bu kararı hangi koşulda yeniden düşünürüz?
 | [0007](0007-mediatr-12.md) | Slice içi akış için MediatR 12.x | Kabul edildi |
 | [0008](0008-menu-ayri-tabloda.md) | Menü ürünleri ayrı tabloda | Kabul edildi |
 | [0009](0009-aggregate-seviyesinde-optimistic-concurrency.md) | Aggregate seviyesinde optimistic concurrency | Kabul edildi |
+| [0010](0010-restoran-cache-tutarliligi.md) | Restoran cache'i: Redis, değişince silme ve yedek süre | Kabul edildi |
