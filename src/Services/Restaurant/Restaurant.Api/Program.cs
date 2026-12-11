@@ -1,7 +1,9 @@
 using BuildingBlocks.Infrastructure.Behaviors;
+using BuildingBlocks.Infrastructure.Http;
 using BuildingBlocks.Infrastructure.Persistence;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
+using Restaurant.Api.Features;
 using Restaurant.Api.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -19,6 +21,7 @@ builder.Services.AddMediatR(cfg =>
 builder.Services.AddValidatorsFromAssembly(typeof(Program).Assembly, includeInternalTypes: true);
 
 builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<ConcurrencyExceptionHandler>();
 builder.Services.AddHealthChecks();
 
 var app = builder.Build();
@@ -30,6 +33,13 @@ if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
     await using var scope = app.Services.CreateAsyncScope();
     await scope.ServiceProvider.GetRequiredService<RestaurantDbContext>().Database.MigrateAsync();
 }
+
+// Yakalanmayan exception'lar ProblemDetails olarak döner; çakışma 409, diğerleri 500.
+app.UseExceptionHandler();
+// Gövdesiz hata yanıtları (ör. bozuk JSON → 400) da ProblemDetails formatında döner.
+app.UseStatusCodePages();
+
+app.MapRestaurantEndpoints();
 
 // liveness: process ayakta mı? (Kubernetes'te pod'un yeniden başlatılıp başlatılmayacağına karar verir)
 app.MapHealthChecks("/health/live");
