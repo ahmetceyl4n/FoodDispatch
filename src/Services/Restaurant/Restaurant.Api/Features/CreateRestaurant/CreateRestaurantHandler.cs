@@ -1,7 +1,7 @@
 using BuildingBlocks.Domain;
 using MediatR;
 using Restaurant.Api.Persistence;
-using Restaurant.Domain.Restaurants;
+using Restaurant.Api.Spatial;
 using RestaurantAggregate = Restaurant.Domain.Restaurants.Restaurant;
 
 namespace Restaurant.Api.Features.CreateRestaurant;
@@ -11,11 +11,10 @@ internal sealed class CreateRestaurantHandler(RestaurantDbContext db)
 {
     public async Task<Result<Guid>> Handle(CreateRestaurantCommand command, CancellationToken cancellationToken)
     {
-        var location = GeoLocation.Create(command.Latitude, command.Longitude);
-        if (location.IsFailure)
-            return Result.Failure<Guid>(location.Error);
-
-        var restaurant = RestaurantAggregate.Create(command.Name, location.Value);
+        var restaurant = RestaurantAggregate.Create(
+            command.Name,
+            Wgs84.Point(command.Latitude, command.Longitude),
+            Wgs84.Polygon(command.DeliveryZone));
         if (restaurant.IsFailure)
             return Result.Failure<Guid>(restaurant.Error);
 

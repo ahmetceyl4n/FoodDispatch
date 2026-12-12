@@ -17,7 +17,10 @@ export const options = {
 export function setup() {
   const json = { headers: { 'Content-Type': 'application/json' } };
   const created = http.post(`${BASE_URL}/restaurants`,
-    JSON.stringify({ name: 'Yuk Testi', latitude: 41.0, longitude: 29.0 }), json);
+    JSON.stringify({
+      name: 'Yuk Testi', latitude: 41.0, longitude: 29.05,
+      deliveryZone: [[29.0, 40.95], [29.1, 40.95], [29.1, 41.05], [29.0, 41.05], [29.0, 40.95]],
+    }), json);
   const id = created.json('id');
 
   for (let i = 1; i <= 20; i++) {
@@ -32,4 +35,10 @@ export function setup() {
 export default function (data) {
   const res = http.get(`${BASE_URL}/restaurants/${data.id}`);
   check(res, { 'status 200': (r) => r.status === 200 });
+}
+
+// Test bitince bir kez çalışır: oluşturulan restoran arşivlenir (soft delete, ADR-0012),
+// böylece konuma göre listede birikmez.
+export function teardown(data) {
+  http.post(`${BASE_URL}/restaurants/${data.id}/archive`);
 }

@@ -10,12 +10,18 @@
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15" />
     <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
     <PackageVersion Include="EFCore.NamingConventions" Version="10.0.1" />
+    <!-- PostGIS tiplerini EF Core'da kullanmak için; Npgsql ile aynı sürüm (ADR-0011). -->
+    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL.NetTopologySuite" Version="10.0.4" />
     <!-- 12.5.0: Apache-2.0 son sürüm; 13.x ticari lisanslı (ADR-0007). -->
     <PackageVersion Include="MediatR" Version="12.5.0" />
     <PackageVersion Include="FluentValidation" Version="12.2.0" />
     <PackageVersion Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
     <!-- IDistributedCache'in Redis uygulaması (ADR-0010). -->
     <PackageVersion Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="10.0.16" />
+  </ItemGroup>
+  <ItemGroup Label="Domain">
+    <!-- Saf geometri kütüphanesi (Point, Polygon); veritabanına bağlanmaz, Domain'de serbest (ADR-0011). -->
+    <PackageVersion Include="NetTopologySuite" Version="2.6.0" />
   </ItemGroup>
   <ItemGroup Label="Test">
     <PackageVersion Include="xunit.v3" Version="4.0.4" />

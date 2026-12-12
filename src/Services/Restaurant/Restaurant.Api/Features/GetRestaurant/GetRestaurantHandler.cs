@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Distributed;
 using Restaurant.Api.Caching;
 using Restaurant.Api.Persistence;
+using Restaurant.Api.Spatial;
 using Restaurant.Domain.Restaurants;
 
 namespace Restaurant.Api.Features.GetRestaurant;
@@ -38,8 +39,10 @@ internal sealed class GetRestaurantHandler(
                 r.Id,
                 r.Name,
                 r.IsOpen,
-                r.Location.Latitude,
-                r.Location.Longitude,
+                r.IsArchived,
+                r.Location.Y, // enlem (ST_Y)
+                r.Location.X, // boylam (ST_X)
+                Wgs84.ToRing(r.DeliveryZone), // poligon okunur, çeviri C#'ta yapılır
                 r.Menu
                     .OrderBy(i => i.Name)
                     .Select(i => new MenuItemResponse(i.Id, i.Name, i.Price.Amount, i.Price.Currency, i.IsAvailable))

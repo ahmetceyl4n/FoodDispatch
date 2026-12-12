@@ -1,4 +1,6 @@
 using FluentAssertions;
+using NetTopologySuite;
+using NetTopologySuite.Geometries;
 using Restaurant.Domain.Restaurants;
 using Restaurant.Domain.Restaurants.Events;
 using Xunit;
@@ -9,11 +11,12 @@ namespace Restaurant.UnitTests.Restaurants;
 
 public class RestaurantTests
 {
-    private static GeoLocation Kadikoy => GeoLocation.Create(40.99, 29.03).Value;
+    private static Point Kadikoy => TestGeometries.Point(40.99, 29.03);
+    private static Polygon KadikoyZone => TestGeometries.KadikoyZone();
     private static Money Tl(decimal amount) => Money.Create(amount).Value;
 
     private static RestaurantAggregate NewRestaurant() =>
-        RestaurantAggregate.Create("Köfteci", Kadikoy).Value;
+        RestaurantAggregate.Create("Köfteci", Kadikoy, KadikoyZone).Value;
 
     // Menüsünde tek satılabilir ürün olan, olayları temizlenmiş restoran.
     private static (RestaurantAggregate Restaurant, MenuItem Item) RestaurantWithOneItem()
@@ -29,7 +32,7 @@ public class RestaurantTests
     [Fact]
     public void Create_with_valid_name_succeeds_closed_and_with_empty_menu()
     {
-        var result = RestaurantAggregate.Create("  Köfteci  ", Kadikoy);
+        var result = RestaurantAggregate.Create("  Köfteci  ", Kadikoy, KadikoyZone);
 
         result.IsSuccess.Should().BeTrue();
         result.Value.Name.Should().Be("Köfteci");
@@ -43,7 +46,186 @@ public class RestaurantTests
     [InlineData("   ")]
     public void Create_with_empty_name_fails(string name)
     {
-        RestaurantAggregate.Create(name, Kadikoy).Error.Should().Be(RestaurantErrors.EmptyName);
+        RestaurantAggregate.Create(name, Kadikoy, KadikoyZone).Error.Should().Be(RestaurantErrors.EmptyName);
+    }
+
+    [Fact]
+    public void Create_keeps_location_and_zone()
+    {
+        var restaurant = RestaurantAggregate.Create("Köfteci", Kadikoy, KadikoyZone).Value;
+
+        restaurant.Location.Y.Should().Be(40.99);
+        restaurant.Location.X.Should().Be(29.03);
+        restaurant.DeliveryZone.EqualsExact(KadikoyZone).Should().BeTrue();
+    }
+
+    [Fact]
+    public void Create_with_location_outside_zone_fails()
+    {
+        var besiktas = TestGeometries.Point(41.04, 29.10); // karenin kuzeyinde
+
+        RestaurantAggregate.Create("Köfteci", besiktas, KadikoyZone).Error
+            .Should().Be(RestaurantErrors.LocationOutsideDeliveryZone);
+    }
+
+    [Fact]
+    public void Create_with_self_intersecting_zone_fails()
+    {
+        // Papyon: köşeler çapraz sırayla verildiği için kenarlar ortada kesişiyor.
+        var bowtie = NtsGeometryServices.Instance.CreateGeometryFactory(4326).CreatePolygon(
+        [
+            new(29.00, 40.95), new(29.10, 41.05), new(29.10, 40.95), new(29.00, 41.05), new(29.00, 40.95),
+        ]);
+
+        RestaurantAggregate.Create("Köfteci", Kadikoy, bowtie).Error
+            .Should().Be(RestaurantErrors.InvalidDeliveryZone);
+    }
+
+    [Fact]
+    public void Create_with_zone_in_other_srid_fails()
+    {
+        var zone = TestGeometries.Square(40.95, 29.00, 0.1, NtsGeometryServices.Instance.CreateGeometryFactory(3857));
+
+        RestaurantAggregate.Create("Köfteci", Kadikoy, zone).Error
+            .Should().Be(RestaurantErrors.InvalidDeliveryZone);
+    }
+
+    [Fact]
+    public void Create_with_location_in_other_srid_fails()
+    {
+        var location = NtsGeometryServices.Instance.CreateGeometryFactory(3857).CreatePoint(new Coordinate(29.03, 40.99));
+
+        RestaurantAggregate.Create("Köfteci", location, KadikoyZone).Error
+            .Should().Be(RestaurantErrors.InvalidLocation);
+    }
+
+    [Theory]
+    [InlineData(91, 29)]
+    [InlineData(-91, 29)]
+    [InlineData(41, 181)]
+    [InlineData(double.NaN, 29)]
+    public void Create_with_out_of_range_location_fails(double latitude, double longitude)
+    {
+        RestaurantAggregate.Create("Köfteci", TestGeometries.Point(latitude, longitude), KadikoyZone).Error
+            .Should().Be(RestaurantErrors.InvalidLocation);
+    }
+
+    [Fact]
+    public void Create_stores_a_copy_so_caller_cannot_change_zone_later()
+    {
+        var zone = TestGeometries.KadikoyZone();
+        var restaurant = RestaurantAggregate.Create("Köfteci", Kadikoy, zone).Value;
+
+        zone.Coordinates[1].X = 50; // dışarıdaki nesneyi boz
+
+        restaurant.DeliveryZone.Coordinates[1].X.Should().Be(29.10);
+    }
+
+    // --- Rename ---
+
+    [Fact]
+    public void Rename_trims_and_changes_name()
+    {
+        var restaurant = NewRestaurant();
+
+        restaurant.Rename("  Köfteci Ramiz  ").IsSuccess.Should().BeTrue();
+
+        restaurant.Name.Should().Be("Köfteci Ramiz");
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Rename_with_empty_name_fails_and_keeps_old_name(string name)
+    {
+        var restaurant = NewRestaurant();
+
+        restaurant.Rename(name).Error.Should().Be(RestaurantErrors.EmptyName);
+        restaurant.Name.Should().Be("Köfteci");
+    }
+
+    // --- Relocate ---
+
+    [Fact]
+    public void Relocate_changes_location_and_zone_together()
+    {
+        var restaurant = NewRestaurant();
+        var besiktasZone = TestGeometries.Square(minLat: 41.03, minLng: 28.99, size: 0.04);
+        var besiktas = TestGeometries.Point(41.04, 29.00);
+
+        restaurant.Relocate(besiktas, besiktasZone).IsSuccess.Should().BeTrue();
+
+        restaurant.Location.EqualsExact(besiktas).Should().BeTrue();
+        restaurant.DeliveryZone.EqualsExact(besiktasZone).Should().BeTrue();
+    }
+
+    [Fact]
+    public void Relocate_outside_new_zone_fails_and_keeps_old_place()
+    {
+        var restaurant = NewRestaurant();
+        var besiktasZone = TestGeometries.Square(minLat: 41.03, minLng: 28.99, size: 0.04);
+
+        restaurant.Relocate(Kadikoy, besiktasZone).Error.Should().Be(RestaurantErrors.LocationOutsideDeliveryZone);
+
+        restaurant.DeliveryZone.EqualsExact(KadikoyZone).Should().BeTrue();
+    }
+
+    [Fact]
+    public void Relocate_with_invalid_zone_fails()
+    {
+        var bowtie = NtsGeometryServices.Instance.CreateGeometryFactory(4326).CreatePolygon(
+        [
+            new(29.00, 40.95), new(29.10, 41.05), new(29.10, 40.95), new(29.00, 41.05), new(29.00, 40.95),
+        ]);
+
+        NewRestaurant().Relocate(Kadikoy, bowtie).Error.Should().Be(RestaurantErrors.InvalidDeliveryZone);
+    }
+
+    // --- Archive / Unarchive ---
+
+    [Fact]
+    public void Archive_closes_an_open_restaurant()
+    {
+        var (restaurant, _) = RestaurantWithOneItem();
+        restaurant.Open();
+
+        restaurant.Archive().IsSuccess.Should().BeTrue();
+
+        restaurant.IsArchived.Should().BeTrue();
+        restaurant.IsOpen.Should().BeFalse();
+    }
+
+    [Fact]
+    public void Archive_twice_succeeds()
+    {
+        var restaurant = NewRestaurant();
+        restaurant.Archive();
+
+        restaurant.Archive().IsSuccess.Should().BeTrue();
+        restaurant.IsArchived.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Archived_restaurant_cannot_be_opened()
+    {
+        var (restaurant, _) = RestaurantWithOneItem();
+        restaurant.Archive();
+
+        restaurant.Open().Error.Should().Be(RestaurantErrors.RestaurantArchived);
+        restaurant.IsOpen.Should().BeFalse();
+    }
+
+    [Fact]
+    public void Unarchive_keeps_restaurant_closed_but_allows_opening()
+    {
+        var (restaurant, _) = RestaurantWithOneItem();
+        restaurant.Archive();
+
+        restaurant.Unarchive().IsSuccess.Should().BeTrue();
+
+        restaurant.IsArchived.Should().BeFalse();
+        restaurant.IsOpen.Should().BeFalse();
+        restaurant.Open().IsSuccess.Should().BeTrue();
     }
 
     // --- AddMenuItem ---

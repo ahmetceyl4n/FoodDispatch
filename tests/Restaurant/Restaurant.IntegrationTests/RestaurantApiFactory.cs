@@ -13,7 +13,7 @@ namespace Restaurant.IntegrationTests;
 public sealed class RestaurantApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     // Compose'daki imaj PostGIS + TimescaleDB içeriyor ve çok büyük; şu an bunlara ihtiyaç yok.
-    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:18-alpine").Build();
+    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgis/postgis:18-3.7-alpine").Build();
     private readonly RedisContainer _redis = new RedisBuilder("redis:8-alpine").Build();
 
     public async ValueTask InitializeAsync()
@@ -28,6 +28,8 @@ public sealed class RestaurantApiFactory : WebApplicationFactory<Program>, IAsyn
         builder.UseSetting("ConnectionStrings:RestaurantDb", _postgres.GetConnectionString());
         builder.UseSetting("ConnectionStrings:Redis", _redis.GetConnectionString());
         builder.UseSetting("Database:MigrateOnStartup", "true");
+        // Testler kendi verisini kurar; appsettings.Development.json'daki seed kapatılır.
+        builder.UseSetting("Database:SeedOnStartup", "false");
     }
 
     // Testlerin veritabanına doğrudan erişmesi için (ör. eşzamanlılık testi).

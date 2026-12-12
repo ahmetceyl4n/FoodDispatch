@@ -11,7 +11,9 @@ using StackExchange.Redis;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<RestaurantDbContext>(options => options
-    .UseNpgsql(builder.Configuration.GetConnectionString("RestaurantDb"))
+    .UseNpgsql(
+        builder.Configuration.GetConnectionString("RestaurantDb"),
+        npgsql => npgsql.UseNetTopologySuite()) // Point/Polygon ↔ PostGIS geometry (ADR-0011)
     .UseSnakeCaseNamingConvention() // MenuItem → menu_items, IsOpen → is_open
     .AddInterceptors(new AggregateVersionInterceptor())); // Aggregate seviyesinde concurrency (ADR-0009)
 
@@ -49,6 +51,16 @@ if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
 {
     await using var scope = app.Services.CreateAsyncScope();
     await scope.ServiceProvider.GetRequiredService<RestaurantDbContext>().Database.MigrateAsync();
+}
+
+// Sadece lokal geliştirme ve Compose: boş veritabanı yerine örnek İstanbul restoranları.
+if (app.Configuration.GetValue<bool>("Database:SeedOnStartup"))
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    await RestaurantSeeder.SeedAsync(
+        scope.ServiceProvider.GetRequiredService<RestaurantDbContext>(),
+        app.Logger,
+        CancellationToken.None);
 }
 
 // Yakalanmayan exception'lar ProblemDetails olarak döner; çakışma 409, diğerleri 500.

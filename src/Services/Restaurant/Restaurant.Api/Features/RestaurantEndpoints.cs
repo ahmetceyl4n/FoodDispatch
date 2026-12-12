@@ -1,11 +1,16 @@
 using Restaurant.Api.Features.AddMenuItem;
+using Restaurant.Api.Features.ArchiveRestaurant;
 using Restaurant.Api.Features.ChangeMenuItemPrice;
 using Restaurant.Api.Features.CloseRestaurant;
 using Restaurant.Api.Features.CreateRestaurant;
 using Restaurant.Api.Features.GetRestaurant;
+using Restaurant.Api.Features.ListRestaurantsForLocation;
 using Restaurant.Api.Features.MarkMenuItemAvailable;
 using Restaurant.Api.Features.MarkMenuItemUnavailable;
 using Restaurant.Api.Features.OpenRestaurant;
+using Restaurant.Api.Features.RelocateRestaurant;
+using Restaurant.Api.Features.UnarchiveRestaurant;
+using Restaurant.Api.Features.UpdateRestaurantDetails;
 
 namespace Restaurant.Api.Features;
 
@@ -18,6 +23,11 @@ internal static class RestaurantEndpoints
 
         group.MapCreateRestaurant();
         group.MapGetRestaurant();
+        group.MapListRestaurantsForLocation();
+        group.MapUpdateRestaurantDetails();
+        group.MapRelocateRestaurant();
+        group.MapArchiveRestaurant();
+        group.MapUnarchiveRestaurant();
         group.MapAddMenuItem();
         group.MapOpenRestaurant();
         group.MapCloseRestaurant();

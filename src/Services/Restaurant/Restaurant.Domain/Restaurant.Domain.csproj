@@ -1,6 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- Altyapı paketi referansı YASAK (ADR-0002, mimari testler). -->
   <ItemGroup>
+    <!-- İstisna değil: NTS altyapı değil, saf geometri kütüphanesi (ADR-0011). -->
+    <PackageReference Include="NetTopologySuite" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\..\..\BuildingBlocks\BuildingBlocks.Domain\BuildingBlocks.Domain.csproj" />
   </ItemGroup>
 </Project>
