@@ -53,6 +53,16 @@ if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
     await scope.ServiceProvider.GetRequiredService<RestaurantDbContext>().Database.MigrateAsync();
 }
 
+// Sadece lokal geliştirme ve Compose: boş veritabanı yerine örnek İstanbul restoranları.
+if (app.Configuration.GetValue<bool>("Database:SeedOnStartup"))
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    await RestaurantSeeder.SeedAsync(
+        scope.ServiceProvider.GetRequiredService<RestaurantDbContext>(),
+        app.Logger,
+        CancellationToken.None);
+}
+
 // Yakalanmayan exception'lar ProblemDetails olarak döner; çakışma 409, diğerleri 500.
 app.UseExceptionHandler();
 // Gövdesiz hata yanıtları (ör. bozuk JSON → 400) da ProblemDetails formatında döner.

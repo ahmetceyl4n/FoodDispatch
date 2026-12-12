@@ -28,6 +28,8 @@ public sealed class RestaurantApiFactory : WebApplicationFactory<Program>, IAsyn
         builder.UseSetting("ConnectionStrings:RestaurantDb", _postgres.GetConnectionString());
         builder.UseSetting("ConnectionStrings:Redis", _redis.GetConnectionString());
         builder.UseSetting("Database:MigrateOnStartup", "true");
+        // Testler kendi verisini kurar; appsettings.Development.json'daki seed kapatılır.
+        builder.UseSetting("Database:SeedOnStartup", "false");
     }
 
     // Testlerin veritabanına doğrudan erişmesi için (ör. eşzamanlılık testi).
