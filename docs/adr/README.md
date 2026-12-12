@@ -43,3 +43,4 @@ Bu kararı hangi koşulda yeniden düşünürüz?
 | [0009](0009-aggregate-seviyesinde-optimistic-concurrency.md) | Aggregate seviyesinde optimistic concurrency | Kabul edildi |
 | [0010](0010-restoran-cache-tutarliligi.md) | Restoran cache'i: Redis, değişince silme ve yedek süre | Kabul edildi |
 | [0011](0011-teslimat-bolgesi-poligon.md) | Teslimat bölgesi: PostGIS poligonu | Kabul edildi |
+| [0012](0012-restoran-soft-delete.md) | Restoran silme: soft delete (arşivleme) | Kabul edildi |

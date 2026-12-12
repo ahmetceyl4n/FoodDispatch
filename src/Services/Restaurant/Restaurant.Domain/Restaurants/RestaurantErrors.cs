@@ -25,6 +25,8 @@ public static class RestaurantErrors
         Error.Conflict("Restaurant.NoAvailableItems", "Satılabilir ürünü olmayan restoran açılamaz.");
     public static readonly Error LastAvailableItem =
         Error.Conflict("Restaurant.LastAvailableItem", "Açık restoranın son satılabilir ürünü kapatılamaz.");
+    public static readonly Error RestaurantArchived =
+        Error.Conflict("Restaurant.Archived", "Arşivlenmiş restoran açılamaz; önce arşivden çıkarılmalı.");
     public static readonly Error CurrencyMismatch =
         Error.Conflict("Restaurant.CurrencyMismatch", "Menüdeki tüm fiyatlar aynı para biriminde olmalı.");
 

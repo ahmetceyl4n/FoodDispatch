@@ -39,6 +39,7 @@ internal sealed class GetRestaurantHandler(
                 r.Id,
                 r.Name,
                 r.IsOpen,
+                r.IsArchived,
                 r.Location.Y, // enlem (ST_Y)
                 r.Location.X, // boylam (ST_X)
                 Wgs84.ToRing(r.DeliveryZone), // poligon okunur, çeviri C#'ta yapılır

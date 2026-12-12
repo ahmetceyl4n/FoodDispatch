@@ -82,6 +82,10 @@ namespace Restaurant.Api.Persistence.Migrations
                         .HasColumnType("geometry(Polygon, 4326)")
                         .HasColumnName("delivery_zone");
 
+                    b.Property<bool>("IsArchived")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_archived");
+
                     b.Property<bool>("IsOpen")
                         .HasColumnType("boolean")
                         .HasColumnName("is_open");

@@ -36,3 +36,9 @@ export default function (data) {
   const res = http.get(`${BASE_URL}/restaurants/${data.id}`);
   check(res, { 'status 200': (r) => r.status === 200 });
 }
+
+// Test bitince bir kez çalışır: oluşturulan restoran arşivlenir (soft delete, ADR-0012),
+// böylece konuma göre listede birikmez.
+export function teardown(data) {
+  http.post(`${BASE_URL}/restaurants/${data.id}/archive`);
+}

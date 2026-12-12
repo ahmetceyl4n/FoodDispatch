@@ -13,6 +13,8 @@ namespace Restaurant.Domain.Restaurants
         public Point Location { get; private set; }
         public Polygon DeliveryZone { get; private set; }
         public bool IsOpen { get; private set; }
+        // Soft delete (ADR-0012): kayıt durur, listede çıkmaz, açılamaz.
+        public bool IsArchived { get; private set; }
         public IReadOnlyList<MenuItem> Menu => _menu.AsReadOnly();
 
         private Restaurant(Guid id, string name, Point location, Polygon deliveryZone)
@@ -38,23 +40,69 @@ namespace Restaurant.Domain.Restaurants
             if (string.IsNullOrWhiteSpace(name))
                 return Result.Failure<Restaurant>(RestaurantErrors.EmptyName);
 
-            if (location.SRID != Wgs84Srid || !IsValidCoordinate(location.X, location.Y))
-                return Result.Failure<Restaurant>(RestaurantErrors.InvalidLocation);
-
-            // IsValid: halka kapalı mı, kendini kesiyor mu, en az 3 farklı köşe var mı.
-            if (deliveryZone.SRID != Wgs84Srid || !deliveryZone.IsValid ||
-                !deliveryZone.Coordinates.All(c => IsValidCoordinate(c.X, c.Y)))
-                return Result.Failure<Restaurant>(RestaurantErrors.InvalidDeliveryZone);
-
-            if (!deliveryZone.Contains(location))
-                return Result.Failure<Restaurant>(RestaurantErrors.LocationOutsideDeliveryZone);
+            var placeCheck = ValidatePlace(location, deliveryZone);
+            if (placeCheck.IsFailure)
+                return Result.Failure<Restaurant>(placeCheck.Error);
 
             // NTS şekilleri değiştirilebilir; dışarıdaki referans sonradan oynanırsa aggregate etkilenmesin diye kopya saklanır.
             return Result.Success(new Restaurant(
                 Guid.NewGuid(), name.Trim(), (Point)location.Copy(), (Polygon)deliveryZone.Copy()));
         }
 
+        public Result Rename(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+                return Result.Failure(RestaurantErrors.EmptyName);
+
+            Name = name.Trim();
+            return Result.Success();
+        }
+
+        // Konum ve bölge birlikte değişir: "konum bölgenin içinde" kuralı ikisine birden bakar.
+        public Result Relocate(Point location, Polygon deliveryZone)
+        {
+            var placeCheck = ValidatePlace(location, deliveryZone);
+            if (placeCheck.IsFailure)
+                return placeCheck;
+
+            Location = (Point)location.Copy();
+            DeliveryZone = (Polygon)deliveryZone.Copy();
+            return Result.Success();
+        }
+
+        // Arşivlenen restoran sipariş almasın diye kapanır. Tekrar çağrılırsa bir şey değişmez.
+        public Result Archive()
+        {
+            IsArchived = true;
+            IsOpen = false;
+            return Result.Success();
+        }
+
+        // Arşivden çıkan restoran kapalı kalır; açmak ayrı bir karar (Open).
+        public Result Unarchive()
+        {
+            IsArchived = false;
+            return Result.Success();
+        }
+
         private const int Wgs84Srid = 4326;
+
+        // Create ve Relocate aynı kuralları kullanır.
+        private static Result ValidatePlace(Point location, Polygon deliveryZone)
+        {
+            if (location.SRID != Wgs84Srid || !IsValidCoordinate(location.X, location.Y))
+                return Result.Failure(RestaurantErrors.InvalidLocation);
+
+            // IsValid: halka kapalı mı, kendini kesiyor mu, en az 3 farklı köşe var mı.
+            if (deliveryZone.SRID != Wgs84Srid || !deliveryZone.IsValid ||
+                !deliveryZone.Coordinates.All(c => IsValidCoordinate(c.X, c.Y)))
+                return Result.Failure(RestaurantErrors.InvalidDeliveryZone);
+
+            if (!deliveryZone.Contains(location))
+                return Result.Failure(RestaurantErrors.LocationOutsideDeliveryZone);
+
+            return Result.Success();
+        }
 
         // NaN karşılaştırmalarda hep false döner, aralık kontrolünden kaçar; ayrıca kontrol edilir.
         private static bool IsValidCoordinate(double longitude, double latitude) =>
@@ -85,6 +133,9 @@ namespace Restaurant.Domain.Restaurants
         {
             if (IsOpen)
                 return Result.Success();
+
+            if (IsArchived)
+                return Result.Failure(RestaurantErrors.RestaurantArchived);
 
             if (!_menu.Any(i => i.IsAvailable))
                 return Result.Failure(RestaurantErrors.NoAvailableItems);

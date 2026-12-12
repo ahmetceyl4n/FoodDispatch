@@ -20,7 +20,8 @@ internal sealed class ListRestaurantsForLocationHandler(RestaurantDbContext db)
         // Filtre veritabanında: Contains → ST_Contains(delivery_zone, @nokta), GiST index'i kullanır.
         var candidates = await db.Restaurants
             .AsNoTracking()
-            .Where(r => r.IsOpen && r.DeliveryZone.Contains(customer))
+            // IsArchived ayrıca yazılır: arşivlenen restoran zaten kapanıyor, ama kural sorguda da açık dursun.
+            .Where(r => r.IsOpen && !r.IsArchived && r.DeliveryZone.Contains(customer))
             .Select(r => new { r.Id, r.Name, Latitude = r.Location.Y, Longitude = r.Location.X })
             .ToListAsync(cancellationToken);
 

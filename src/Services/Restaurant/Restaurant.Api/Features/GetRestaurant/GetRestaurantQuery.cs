@@ -9,6 +9,7 @@ public sealed record RestaurantResponse(
     Guid Id,
     string Name,
     bool IsOpen,
+    bool IsArchived,
     double Latitude,
     double Longitude,
     IReadOnlyList<double[]> DeliveryZone, // [boylam, enlem] çiftleri, istekteki formatla aynı
