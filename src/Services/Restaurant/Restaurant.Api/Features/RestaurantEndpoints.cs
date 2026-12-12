@@ -3,6 +3,7 @@ using Restaurant.Api.Features.ChangeMenuItemPrice;
 using Restaurant.Api.Features.CloseRestaurant;
 using Restaurant.Api.Features.CreateRestaurant;
 using Restaurant.Api.Features.GetRestaurant;
+using Restaurant.Api.Features.ListRestaurantsForLocation;
 using Restaurant.Api.Features.MarkMenuItemAvailable;
 using Restaurant.Api.Features.MarkMenuItemUnavailable;
 using Restaurant.Api.Features.OpenRestaurant;
@@ -18,6 +19,7 @@ internal static class RestaurantEndpoints
 
         group.MapCreateRestaurant();
         group.MapGetRestaurant();
+        group.MapListRestaurantsForLocation();
         group.MapAddMenuItem();
         group.MapOpenRestaurant();
         group.MapCloseRestaurant();
