@@ -1,0 +1,35 @@
+// GET /restaurants/{id} yük testi: cache'li ve cache'siz yolu karşılaştırmak için (Adım 1 bitiş kriteri).
+// Çalıştırma: tests/load/README.md
+import http from 'k6/http';
+import { check } from 'k6';
+
+const BASE_URL = __ENV.BASE_URL || 'http://localhost:5101';
+
+export const options = {
+  vus: 50,            // aynı anda 50 sanal kullanıcı
+  duration: '30s',
+  thresholds: {
+    http_req_failed: ['rate<0.01'],   // isteklerin %1'inden fazlası hata verirse test başarısız
+  },
+};
+
+// Test başlamadan bir kez çalışır: 20 ürünlü, açık bir restoran oluşturur.
+export function setup() {
+  const json = { headers: { 'Content-Type': 'application/json' } };
+  const created = http.post(`${BASE_URL}/restaurants`,
+    JSON.stringify({ name: 'Yuk Testi', latitude: 41.0, longitude: 29.0 }), json);
+  const id = created.json('id');
+
+  for (let i = 1; i <= 20; i++) {
+    http.post(`${BASE_URL}/restaurants/${id}/menu-items`,
+      JSON.stringify({ name: `Urun ${i}`, price: 50 + i }), json);
+  }
+  http.post(`${BASE_URL}/restaurants/${id}/open`);
+  return { id };
+}
+
+// Her sanal kullanıcı süre boyunca bunu tekrar tekrar çalıştırır.
+export default function (data) {
+  const res = http.get(`${BASE_URL}/restaurants/${data.id}`);
+  check(res, { 'status 200': (r) => r.status === 200 });
+}

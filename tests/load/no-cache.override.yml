@@ -1,0 +1,8 @@
+# Cache'siz ölçüm için: restaurant-api'yi ulaşılamayan bir Redis adresiyle başlatır.
+# Uygulama her istekte hemen Postgres'e düşer (FailFast). Her istekte yazılan
+# "cache okunamadı" uyarıları ölçümü bozmasın diye o log kategorisi kısılır.
+services:
+  restaurant-api:
+    environment:
+      ConnectionStrings__Redis: "localhost:1"
+      Logging__LogLevel__BuildingBlocks.Infrastructure.Caching: "Error"
