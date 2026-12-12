@@ -20,7 +20,7 @@ public sealed class RestaurantCacheTests(RestaurantApiFactory factory)
 
     private static async Task<Guid> CreateOpenRestaurantAsync(HttpClient client)
     {
-        var created = await client.PostAsJsonAsync("/restaurants", new { name = "Pideci", latitude = 41.0, longitude = 29.0 }, Ct);
+        var created = await client.PostAsJsonAsync("/restaurants", new { name = "Pideci", latitude = 41.0, longitude = 29.05, deliveryZone = TestZones.KadikoyRing }, Ct);
         var id = (await created.Content.ReadFromJsonAsync<IdResponse>(Ct))!.Id;
         await client.PostAsJsonAsync($"/restaurants/{id}/menu-items", new { name = "Pide", price = 150m }, Ct);
         (await client.PostAsync($"/restaurants/{id}/open", null, Ct)).StatusCode.Should().Be(HttpStatusCode.NoContent);

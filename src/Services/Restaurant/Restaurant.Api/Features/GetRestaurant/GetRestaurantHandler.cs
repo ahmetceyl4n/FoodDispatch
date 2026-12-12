@@ -38,8 +38,8 @@ internal sealed class GetRestaurantHandler(
                 r.Id,
                 r.Name,
                 r.IsOpen,
-                r.Location.Latitude,
-                r.Location.Longitude,
+                r.Location.Y, // enlem (ST_Y)
+                r.Location.X, // boylam (ST_X)
                 r.Menu
                     .OrderBy(i => i.Name)
                     .Select(i => new MenuItemResponse(i.Id, i.Name, i.Price.Amount, i.Price.Currency, i.IsAvailable))

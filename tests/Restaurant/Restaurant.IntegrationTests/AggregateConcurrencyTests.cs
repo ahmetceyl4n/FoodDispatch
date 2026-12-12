@@ -19,7 +19,7 @@ public sealed class AggregateConcurrencyTests(RestaurantApiFactory factory)
         Guid restaurantId, itemId;
         await using (var setup = factory.CreateDbContext())
         {
-            var restaurant = RestaurantAggregate.Create("Kofteci", GeoLocation.Create(40.99, 29.03).Value).Value;
+            var restaurant = RestaurantAggregate.Create("Kofteci", TestZones.Point(40.99, 29.03), TestZones.Kadikoy()).Value;
             itemId = restaurant.AddMenuItem("Lahmacun", Money.Create(100m).Value).Value.Id;
             setup.Restaurants.Add(restaurant);
             await setup.SaveChangesAsync(Ct);

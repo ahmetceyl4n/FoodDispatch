@@ -17,7 +17,10 @@ export const options = {
 export function setup() {
   const json = { headers: { 'Content-Type': 'application/json' } };
   const created = http.post(`${BASE_URL}/restaurants`,
-    JSON.stringify({ name: 'Yuk Testi', latitude: 41.0, longitude: 29.0 }), json);
+    JSON.stringify({
+      name: 'Yuk Testi', latitude: 41.0, longitude: 29.05,
+      deliveryZone: [[29.0, 40.95], [29.1, 40.95], [29.1, 41.05], [29.0, 41.05], [29.0, 40.95]],
+    }), json);
   const id = created.json('id');
 
   for (let i = 1; i <= 20; i++) {

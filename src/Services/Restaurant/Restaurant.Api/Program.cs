@@ -11,7 +11,9 @@ using StackExchange.Redis;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<RestaurantDbContext>(options => options
-    .UseNpgsql(builder.Configuration.GetConnectionString("RestaurantDb"))
+    .UseNpgsql(
+        builder.Configuration.GetConnectionString("RestaurantDb"),
+        npgsql => npgsql.UseNetTopologySuite()) // Point/Polygon ↔ PostGIS geometry (ADR-0011)
     .UseSnakeCaseNamingConvention() // MenuItem → menu_items, IsOpen → is_open
     .AddInterceptors(new AggregateVersionInterceptor())); // Aggregate seviyesinde concurrency (ADR-0009)
 

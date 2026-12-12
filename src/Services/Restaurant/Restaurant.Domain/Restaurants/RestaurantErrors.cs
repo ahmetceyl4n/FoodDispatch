@@ -12,7 +12,11 @@ public static class RestaurantErrors
     public static readonly Error InvalidCurrency =
         Error.Validation("Restaurant.InvalidCurrency", "Para birimi 3 harfli ISO kodu olmalı (ör. TRY).");
     public static readonly Error InvalidLocation =
-        Error.Validation("Restaurant.InvalidLocation", "Enlem -90..90, boylam -180..180 aralığında olmalı.");
+        Error.Validation("Restaurant.InvalidLocation", "Konum SRID 4326 olmalı; enlem -90..90, boylam -180..180 aralığında.");
+    public static readonly Error InvalidDeliveryZone =
+        Error.Validation("Restaurant.InvalidDeliveryZone", "Teslimat bölgesi geçerli bir poligon olmalı (kapalı, kendini kesmeyen, SRID 4326).");
+    public static readonly Error LocationOutsideDeliveryZone =
+        Error.Validation("Restaurant.LocationOutsideDeliveryZone", "Restoranın konumu teslimat bölgesinin içinde olmalı.");
 
     // Conflict: kural mevcut durumla çelişiyor (409)
     public static readonly Error DuplicateMenuItem =

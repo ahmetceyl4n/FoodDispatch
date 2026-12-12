@@ -1,9 +1,6 @@
 ﻿using BuildingBlocks.Domain;
+using NetTopologySuite.Geometries;
 using Restaurant.Domain.Restaurants.Events;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using System.Xml.Linq;
 
 namespace Restaurant.Domain.Restaurants
 {
@@ -12,15 +9,18 @@ namespace Restaurant.Domain.Restaurants
         private readonly List<MenuItem> _menu = [];
 
         public string Name { get; private set; }
-        public GeoLocation Location { get; private set; }
+        // Konum ve teslimat bölgesi PostGIS'te saklanır (ADR-0011). SRID 4326: GPS koordinatları, X = boylam, Y = enlem.
+        public Point Location { get; private set; }
+        public Polygon DeliveryZone { get; private set; }
         public bool IsOpen { get; private set; }
         public IReadOnlyList<MenuItem> Menu => _menu.AsReadOnly();
 
-        private Restaurant(Guid id, string name, GeoLocation location)
+        private Restaurant(Guid id, string name, Point location, Polygon deliveryZone)
         {
             Id = id;
             Name = name;
             Location = location;
+            DeliveryZone = deliveryZone;
             IsOpen = false;
         }
 
@@ -29,16 +29,37 @@ namespace Restaurant.Domain.Restaurants
         {
             Name = null!;
             Location = null!;
+            DeliveryZone = null!;
         }
 
 
-        public static Result<Restaurant> Create(string name, GeoLocation location)
+        public static Result<Restaurant> Create(string name, Point location, Polygon deliveryZone)
         {
             if (string.IsNullOrWhiteSpace(name))
                 return Result.Failure<Restaurant>(RestaurantErrors.EmptyName);
 
-            return Result.Success(new Restaurant(Guid.NewGuid(), name.Trim(), location));
+            if (location.SRID != Wgs84Srid || !IsValidCoordinate(location.X, location.Y))
+                return Result.Failure<Restaurant>(RestaurantErrors.InvalidLocation);
+
+            // IsValid: halka kapalı mı, kendini kesiyor mu, en az 3 farklı köşe var mı.
+            if (deliveryZone.SRID != Wgs84Srid || !deliveryZone.IsValid ||
+                !deliveryZone.Coordinates.All(c => IsValidCoordinate(c.X, c.Y)))
+                return Result.Failure<Restaurant>(RestaurantErrors.InvalidDeliveryZone);
+
+            if (!deliveryZone.Contains(location))
+                return Result.Failure<Restaurant>(RestaurantErrors.LocationOutsideDeliveryZone);
+
+            // NTS şekilleri değiştirilebilir; dışarıdaki referans sonradan oynanırsa aggregate etkilenmesin diye kopya saklanır.
+            return Result.Success(new Restaurant(
+                Guid.NewGuid(), name.Trim(), (Point)location.Copy(), (Polygon)deliveryZone.Copy()));
         }
+
+        private const int Wgs84Srid = 4326;
+
+        // NaN karşılaştırmalarda hep false döner, aralık kontrolünden kaçar; ayrıca kontrol edilir.
+        private static bool IsValidCoordinate(double longitude, double latitude) =>
+            !double.IsNaN(longitude) && !double.IsNaN(latitude) &&
+            longitude is >= -180 and <= 180 && latitude is >= -90 and <= 90;
 
         public Result<MenuItem> AddMenuItem(string name, Money price)
         {

@@ -18,7 +18,7 @@ public sealed class RestaurantEndpointsTests(RestaurantApiFactory factory)
     private async Task<Guid> CreateRestaurantAsync(string name = "Kofteci")
     {
         var response = await _client.PostAsJsonAsync(
-            "/restaurants", new { name, latitude = 40.99, longitude = 29.03 }, Ct);
+            "/restaurants", new { name, latitude = 40.99, longitude = 29.03, deliveryZone = TestZones.KadikoyRing }, Ct);
         response.StatusCode.Should().Be(HttpStatusCode.Created);
         return (await response.Content.ReadFromJsonAsync<IdResponse>(Ct))!.Id;
     }
@@ -44,11 +44,34 @@ public sealed class RestaurantEndpointsTests(RestaurantApiFactory factory)
     [Fact]
     public async Task Create_with_invalid_input_returns_400_with_field_errors()
     {
-        var response = await _client.PostAsJsonAsync("/restaurants", new { name = "", latitude = 95, longitude = 29 }, Ct);
+        var response = await _client.PostAsJsonAsync("/restaurants", new { name = "", latitude = 95, longitude = 29, deliveryZone = TestZones.KadikoyRing }, Ct);
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(Ct);
         problem!.Errors.Keys.Should().BeEquivalentTo("Name", "Latitude");
+    }
+
+    [Fact]
+    public async Task Create_with_unclosed_zone_returns_400_on_delivery_zone()
+    {
+        double[][] unclosed = [[29.00, 40.95], [29.10, 40.95], [29.10, 41.05], [29.00, 41.05]];
+
+        var response = await _client.PostAsJsonAsync(
+            "/restaurants", new { name = "Kofteci", latitude = 40.99, longitude = 29.03, deliveryZone = unclosed }, Ct);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(Ct);
+        problem!.Errors.Keys.Should().BeEquivalentTo("DeliveryZone");
+    }
+
+    [Fact]
+    public async Task Create_with_location_outside_zone_returns_400_with_domain_error_code()
+    {
+        var response = await _client.PostAsJsonAsync(
+            "/restaurants", new { name = "Kofteci", latitude = 41.10, longitude = 29.03, deliveryZone = TestZones.KadikoyRing }, Ct);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await response.Content.ReadAsStringAsync(Ct)).Should().Contain("Restaurant.LocationOutsideDeliveryZone");
     }
 
     [Fact]
