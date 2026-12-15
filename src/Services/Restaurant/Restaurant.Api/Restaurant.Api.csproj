@@ -14,6 +14,10 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Integration testleri internal arama tiplerini (ör. index doldurma) doğrudan çağırabilsin. -->
+    <InternalsVisibleTo Include="Restaurant.IntegrationTests" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\Restaurant.Domain\Restaurant.Domain.csproj" />
     <ProjectReference Include="..\Restaurant.Contracts\Restaurant.Contracts.csproj" />
     <ProjectReference Include="..\..\..\BuildingBlocks\BuildingBlocks.Infrastructure\BuildingBlocks.Infrastructure.csproj" />

@@ -4,16 +4,24 @@ using Elastic.Clients.Elasticsearch.Mapping;
 
 namespace Restaurant.Api.Infrastructure.Search;
 
-// "restaurants" index'inin tanımı: ayarlar (analyzer) ve mapping (alan tipleri).
-// Postgres'teki tablo şemasının karşılığı. Mapping değişirse index yeniden oluşturulup baştan doldurulur.
+// Restoran arama index'inin tanımı: ayarlar (analyzer) ve mapping (alan tipleri).
+// Postgres'teki tablo şemasının karşılığı.
+//
+// İki ad var (ADR-0013):
+//  - Alias ("restaurants"): arama buradan OKUR. Her zaman tam dolu bir index'i gösterir.
+//  - CurrentName ("restaurants_v1"): kodun beklediği gerçek index; indexer buraya YAZAR.
+// Mapping değişince Version artırılır: açılışta yeni index oluşturulur, Postgres'ten doldurulur,
+// alias tek atomik işlemle yeni index'e çevrilir, eskisi silinir. Arama hiçbir an boş dönmez.
 internal static class RestaurantSearchIndex
 {
-    public const string Name = "restaurants";
+    public const string Alias = "restaurants";
+    public const int Version = 1;
+    public static string CurrentName => $"{Alias}_v{Version}";
 
     private const string TurkishFolding = "turkish_folding";
     private const string TurkishLowercase = "turkish_lowercase";
 
-    public static CreateIndexRequest CreateRequest() => new(Name)
+    public static CreateIndexRequest CreateRequest(string indexName) => new(indexName)
     {
         Settings = new IndexSettings
         {

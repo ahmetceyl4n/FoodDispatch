@@ -11,7 +11,7 @@ internal static class SearchServiceCollectionExtensions
             ?? throw new InvalidOperationException("ConnectionStrings:Elasticsearch tanımlı değil.");
 
         var settings = new ElasticsearchClientSettings(new Uri(url))
-            .DefaultIndex(RestaurantSearchIndex.Name)
+            .DefaultIndex(RestaurantSearchIndex.Alias) // okuma her zaman alias üzerinden
             .RequestTimeout(TimeSpan.FromSeconds(5)); // Varsayılan 60 sn; arama isteği bu kadar beklememeli
 
         services.AddSingleton(new ElasticsearchClient(settings));

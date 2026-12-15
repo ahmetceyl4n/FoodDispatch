@@ -3,7 +3,6 @@ using BuildingBlocks.Infrastructure.Caching;
 using BuildingBlocks.Infrastructure.Http;
 using BuildingBlocks.Infrastructure.Persistence;
 using BuildingBlocks.Infrastructure.Persistence.Outbox;
-using Elastic.Clients.Elasticsearch;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Restaurant.Api.Features;
@@ -35,8 +34,10 @@ builder.Services.AddStackExchangeRedisCache(options =>
     options.InstanceName = "restaurant-api:";      // Redis ortak; anahtarlar diğer servislerinkiyle karışmasın
 });
 
-// Restoran araması için Elasticsearch (ADR-0013). Veri Postgres'ten outbox ile kopyalanır.
+// Restoran araması için Elasticsearch (ADR-0013). Veri Postgres'ten outbox ile kopyalanır:
+// indexer arka planda outbox'ı okur, index'i de o oluşturur (Elasticsearch kapalıysa API yine açılır).
 builder.Services.AddRestaurantSearch(builder.Configuration);
+builder.Services.AddHostedService<RestaurantSearchIndexer>();
 
 builder.Services.AddMediatR(cfg =>
 {
@@ -70,10 +71,6 @@ if (app.Configuration.GetValue<bool>("Database:SeedOnStartup"))
         app.Logger,
         CancellationToken.None);
 }
-
-// Arama index'i yoksa mapping'iyle oluştur (migration'ın Elasticsearch karşılığı).
-await ElasticsearchIndexInitializer.EnsureIndexAsync(
-    app.Services.GetRequiredService<ElasticsearchClient>(), app.Logger, CancellationToken.None);
 
 // Yakalanmayan exception'lar ProblemDetails olarak döner; çakışma 409, diğerleri 500.
 app.UseExceptionHandler();

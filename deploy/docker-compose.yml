@@ -68,8 +68,9 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      # Elasticsearch beklenmez: API onsuz da çalışır, indexer arka planda bağlanmayı dener.
       elasticsearch:
-        condition: service_healthy
+        condition: service_started
 
 volumes:
   pgdata:
