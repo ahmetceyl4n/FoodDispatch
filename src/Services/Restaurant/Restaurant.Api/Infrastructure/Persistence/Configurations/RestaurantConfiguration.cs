@@ -1,3 +1,4 @@
+using BuildingBlocks.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using RestaurantAggregate = Restaurant.Domain.Restaurants.Restaurant;
@@ -25,10 +26,11 @@ internal sealed class RestaurantConfiguration : IEntityTypeConfiguration<Restaur
         // Önce bölgelerin çevreleyen dikdörtgenine bakar, sadece adayları gerçek şekille karşılaştırır.
         builder.HasIndex(r => r.DeliveryZone).HasMethod("gist");
 
-        // Optimistic concurrency: Postgres'in her satırda tuttuğu xmin sistem kolonu (TicketReserve'deki gibi).
-        builder.Property<uint>("Version").IsRowVersion();
+        // Aggregate versiyonu (ADR-0014): her değişiklikte AggregateVersionInterceptor 1 artırır.
+        // Concurrency token: UPDATE ... WHERE version = @eski. Arama index'ine de versiyon olarak gider.
+        builder.Property<long>(AggregateVersionInterceptor.VersionProperty).IsConcurrencyToken();
 
-        // Domain event'ler kaydedilmez; outbox geldiğinde ayrıca ele alınacak.
+        // Domain event'ler bu tabloya yazılmaz; OutboxInterceptor onları outbox_messages'a çevirir (ADR-0013).
         builder.Ignore(r => r.DomainEvents);
 
         // Menü: ayrı menu_items tablosu (ADR-0008). Dışarıdaki Menu sadece okunur,

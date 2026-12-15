@@ -1,6 +1,6 @@
 # 0009. Aggregate seviyesinde optimistic concurrency
 
-Durum: Kabul edildi · Tarih: 2026-12-11
+Durum: Kabul edildi, versiyon kaynağı [0014](0014-aggregate-versiyon-sayaci.md) ile değişti (`xmin` → sayaç) · Tarih: 2026-12-11
 
 ## Bağlam
 Optimistic concurrency için Postgres'in `xmin` sistem kolonunu kullanıyoruz. `xmin` sadece değişen satırda değişir. Aggregate'in iç parçaları (`MenuItem`) ayrı tabloda tutulduğu için (ADR-0008) menüdeki bir değişiklik `restaurants` satırına dokunmaz. Bu yüzden aynı aggregate üzerinde aynı anda yapılan iki işlem birbirini fark etmez. Örnek: biri restoranı açarken öbürü son satılabilir ürünü kapatırsa, ikisi de kendi kuralını geçer ve ADR-0006'daki "açık restoranın satılabilir ürünü olmalı" kuralı delinir.

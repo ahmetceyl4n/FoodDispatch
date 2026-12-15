@@ -43,4 +43,47 @@ public sealed class AggregateConcurrencyTests(RestaurantApiFactory factory)
         // Interceptor olmasaydı Ayşe'nin kaydı geçer ve "açık ama satacak ürünü yok" bir restoran oluşurdu.
         await saveAyse.Should().ThrowAsync<DbUpdateConcurrencyException>();
     }
+
+    // ADR-0014: kökün sayacı yeni aggregate'te 1'den başlar, kendi alanı ya da sadece menüsü değişince 1 artar.
+    [Fact]
+    public async Task Version_starts_at_one_and_increments_on_root_and_menu_changes()
+    {
+        Guid restaurantId, itemId;
+        await using (var setup = factory.CreateDbContext())
+        {
+            var restaurant = RestaurantAggregate.Create("Kofteci", TestZones.Point(40.99, 29.03), TestZones.Kadikoy()).Value;
+            itemId = restaurant.AddMenuItem("Lahmacun", Money.Create(100m).Value).Value.Id;
+            setup.Restaurants.Add(restaurant);
+            await setup.SaveChangesAsync(Ct);
+            restaurantId = restaurant.Id;
+        }
+        (await VersionOf(restaurantId)).Should().Be(1);
+
+        // Kökün kendi alanı değişiyor.
+        await using (var db = factory.CreateDbContext())
+        {
+            var restaurant = await db.Restaurants.SingleAsync(r => r.Id == restaurantId, Ct);
+            restaurant.Rename("Kofteci Ali").IsSuccess.Should().BeTrue();
+            await db.SaveChangesAsync(Ct);
+        }
+        (await VersionOf(restaurantId)).Should().Be(2);
+
+        // Sadece menü ürünü değişiyor (restaurants satırının kendi alanı aynı).
+        await using (var db = factory.CreateDbContext())
+        {
+            var restaurant = await db.Restaurants.SingleAsync(r => r.Id == restaurantId, Ct);
+            restaurant.MarkUnavailable(itemId).IsSuccess.Should().BeTrue();
+            await db.SaveChangesAsync(Ct);
+        }
+        (await VersionOf(restaurantId)).Should().Be(3);
+    }
+
+    private async Task<long> VersionOf(Guid restaurantId)
+    {
+        await using var db = factory.CreateDbContext();
+        return await db.Restaurants
+            .Where(r => r.Id == restaurantId)
+            .Select(r => EF.Property<long>(r, "Version"))
+            .SingleAsync(Ct);
+    }
 }

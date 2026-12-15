@@ -13,6 +13,8 @@ public sealed class OutboxMessage
     public DateTimeOffset OccurredAt { get; private set; }
     public DateTimeOffset? ProcessedAt { get; private set; }
     public string? Error { get; private set; }
+    // Kaç kez denendi ve başarısız oldu. Kaç denemede vazgeçileceğine okuyucu (indexer) karar verir.
+    public int AttemptCount { get; private set; }
 
     // EF Core için.
     private OutboxMessage() { }
@@ -36,5 +38,12 @@ public sealed class OutboxMessage
         Error = null;
     }
 
-    public void MarkFailed(string error) => Error = error;
+    // Satırın kendisinden kaynaklanan hata (ör. restoran bulunamadı, doküman reddedildi).
+    // Hedef sistem (Elasticsearch) tamamen kapalıysa çağrılmaz; o durumda satır değil sistem sorunlu.
+    // Sınıra ulaşan satır polling sorgusuna artık girmez (zehirli mesaj); silinmez, Error'dan incelenir.
+    public void MarkFailed(string error)
+    {
+        AttemptCount++;
+        Error = error;
+    }
 }

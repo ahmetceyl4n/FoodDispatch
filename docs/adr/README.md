@@ -45,3 +45,4 @@ Bu kararı hangi koşulda yeniden düşünürüz?
 | [0011](0011-teslimat-bolgesi-poligon.md) | Teslimat bölgesi: PostGIS poligonu | Kabul edildi |
 | [0012](0012-restoran-soft-delete.md) | Restoran silme: soft delete (arşivleme) | Kabul edildi |
 | [0013](0013-arama-senkronizasyonu-outbox.md) | Arama verisinin senkronizasyonu: outbox + polling | Kabul edildi |
+| [0014](0014-aggregate-versiyon-sayaci.md) | Aggregate versiyonu: xmin yerine sayaç | Kabul edildi |
