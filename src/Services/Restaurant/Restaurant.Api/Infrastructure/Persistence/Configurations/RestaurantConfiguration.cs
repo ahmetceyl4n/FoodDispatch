@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using RestaurantAggregate = Restaurant.Domain.Restaurants.Restaurant;
 
-namespace Restaurant.Api.Persistence.Configurations;
+namespace Restaurant.Api.Infrastructure.Persistence.Configurations;
 
 internal sealed class RestaurantConfiguration : IEntityTypeConfiguration<RestaurantAggregate>
 {

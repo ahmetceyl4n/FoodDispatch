@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using BuildingBlocks.Infrastructure.Persistence.Outbox;
 using RestaurantAggregate = Restaurant.Domain.Restaurants.Restaurant;
 
-namespace Restaurant.Api.Persistence;
+namespace Restaurant.Api.Infrastructure.Persistence;
 
 public sealed class RestaurantDbContext(DbContextOptions<RestaurantDbContext> options) : DbContext(options)
 {

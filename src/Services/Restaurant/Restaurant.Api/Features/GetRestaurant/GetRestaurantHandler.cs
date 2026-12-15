@@ -3,8 +3,8 @@ using BuildingBlocks.Infrastructure.Caching;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Distributed;
-using Restaurant.Api.Caching;
-using Restaurant.Api.Persistence;
+using Restaurant.Api.Infrastructure.Caching;
+using Restaurant.Api.Infrastructure.Persistence;
 using Restaurant.Api.Spatial;
 using Restaurant.Domain.Restaurants;
 

@@ -7,11 +7,11 @@ using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using NetTopologySuite.Geometries;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
-using Restaurant.Api.Persistence;
+using Restaurant.Api.Infrastructure.Persistence;
 
 #nullable disable
 
-namespace Restaurant.Api.Persistence.Migrations
+namespace Restaurant.Api.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(RestaurantDbContext))]
     [Migration("20261212101056_RestaurantLocationAndDeliveryZone")]

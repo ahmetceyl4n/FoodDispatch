@@ -1,4 +1,4 @@
-namespace Restaurant.Api.Caching;
+namespace Restaurant.Api.Infrastructure.Caching;
 
 // Restoran cache'inin politikası tek yerde: anahtar ve süre (ADR-0010).
 public static class RestaurantCache

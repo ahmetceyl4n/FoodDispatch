@@ -4,7 +4,7 @@ using FluentAssertions;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.DependencyInjection;
-using Restaurant.Api.Caching;
+using Restaurant.Api.Infrastructure.Caching;
 using Restaurant.Api.Features.GetRestaurant;
 using Xunit;
 

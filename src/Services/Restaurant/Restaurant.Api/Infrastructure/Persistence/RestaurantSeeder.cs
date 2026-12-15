@@ -3,7 +3,7 @@ using Restaurant.Api.Spatial;
 using Restaurant.Domain.Restaurants;
 using RestaurantAggregate = Restaurant.Domain.Restaurants.Restaurant;
 
-namespace Restaurant.Api.Persistence;
+namespace Restaurant.Api.Infrastructure.Persistence;
 
 // Geliştirme ortamı için örnek İstanbul restoranları. Sadece Database:SeedOnStartup açıksa çalışır.
 // Restoranlar aggregate üzerinden kurulur (Create, AddMenuItem, Open): seed verisi de domain kurallarından geçer.

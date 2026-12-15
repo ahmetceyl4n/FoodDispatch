@@ -6,7 +6,7 @@ using BuildingBlocks.Infrastructure.Persistence.Outbox;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Restaurant.Api.Features;
-using Restaurant.Api.Persistence;
+using Restaurant.Api.Infrastructure.Persistence;
 using StackExchange.Redis;
 
 var builder = WebApplication.CreateBuilder(args);

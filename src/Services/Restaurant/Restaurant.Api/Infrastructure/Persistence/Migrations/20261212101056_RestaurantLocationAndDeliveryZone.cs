@@ -3,7 +3,7 @@ using NetTopologySuite.Geometries;
 
 #nullable disable
 
-namespace Restaurant.Api.Persistence.Migrations
+namespace Restaurant.Api.Infrastructure.Persistence.Migrations
 {
     /// <inheritdoc />
     public partial class RestaurantLocationAndDeliveryZone : Migration

@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Restaurant.Domain.Restaurants;
 
-namespace Restaurant.Api.Persistence.Configurations;
+namespace Restaurant.Api.Infrastructure.Persistence.Configurations;
 
 internal sealed class MenuItemConfiguration : IEntityTypeConfiguration<MenuItem>
 {
