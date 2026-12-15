@@ -19,6 +19,8 @@
     <PackageVersion Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
     <!-- IDistributedCache'in Redis uygulaması (ADR-0010). -->
     <PackageVersion Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="10.0.16" />
+    <!-- Elasticsearch resmi .NET client'ı (ADR-0013). Client minor'ı sunucudan (9.5.7) yeni olmasın diye 9.5.x. -->
+    <PackageVersion Include="Elastic.Clients.Elasticsearch" Version="9.5.4" />
   </ItemGroup>
   <ItemGroup Label="Domain">
     <!-- Saf geometri kütüphanesi (Point, Polygon); veritabanına bağlanmaz, Domain'de serbest (ADR-0011). -->

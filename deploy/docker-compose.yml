@@ -32,6 +32,25 @@ services:
       timeout: 3s
       retries: 20
 
+  # Restoran araması (ADR-0013). Veri Postgres'ten kopyalanır; silinse bile yeniden doldurulabilir.
+  elasticsearch:
+    image: elasticsearch:9.5.7
+    environment:
+      discovery.type: single-node               # Tek node; cluster kurmaya çalışmasın
+      xpack.security.enabled: "false"           # SADECE lokal: şifre ve TLS kapalı (bulutta açılacak)
+      ES_JAVA_OPTS: "-Xms512m -Xmx512m"         # Varsayılan heap makinenin RAM'ine göre büyür; sınırla
+      ingest.geoip.downloader.enabled: "false"  # Açılışta internetten GeoIP veritabanı indirmesin
+    ports:
+      - "9200:9200"
+    volumes:
+      - esdata:/usr/share/elasticsearch/data
+    healthcheck:
+      # Cluster durumu en az yellow olana kadar bekle (green: her şey yerinde, red: veri erişilemez)
+      test: ["CMD-SHELL", "curl -fs 'http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s' || exit 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+
   restaurant-api:
     build:
       context: ..                                # Directory.*.props ve BuildingBlocks'a erişmek için repo kökü
@@ -39,6 +58,7 @@ services:
     environment:
       ConnectionStrings__RestaurantDb: "Host=postgres;Database=restaurant;Username=restaurant_svc;Password=${RESTAURANT_DB_PASSWORD}"
       ConnectionStrings__Redis: "redis:6379"
+      ConnectionStrings__Elasticsearch: "http://elasticsearch:9200"
       Database__MigrateOnStartup: "true"        # Tek kopya çalıştığı için açılışta migration güvenli
       Database__SeedOnStartup: "true"           # Örnek İstanbul restoranları (sadece lokal)
     ports:
@@ -48,6 +68,9 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
 
 volumes:
   pgdata:
+  esdata:
