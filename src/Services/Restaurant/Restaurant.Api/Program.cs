@@ -2,6 +2,7 @@ using BuildingBlocks.Infrastructure.Behaviors;
 using BuildingBlocks.Infrastructure.Caching;
 using BuildingBlocks.Infrastructure.Http;
 using BuildingBlocks.Infrastructure.Persistence;
+using BuildingBlocks.Infrastructure.Persistence.Outbox;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Restaurant.Api.Features;
@@ -15,7 +16,9 @@ builder.Services.AddDbContext<RestaurantDbContext>(options => options
         builder.Configuration.GetConnectionString("RestaurantDb"),
         npgsql => npgsql.UseNetTopologySuite()) // Point/Polygon ↔ PostGIS geometry (ADR-0011)
     .UseSnakeCaseNamingConvention() // MenuItem → menu_items, IsOpen → is_open
-    .AddInterceptors(new AggregateVersionInterceptor())); // Aggregate seviyesinde concurrency (ADR-0009)
+    .AddInterceptors(
+        new OutboxInterceptor(),             // önce: event'ler outbox satırına çevrilir (ADR-0013)
+        new AggregateVersionInterceptor())); // sonra: aggregate seviyesinde concurrency (ADR-0009)
 
 // Redis cache (ADR-0010). Redis ölürse istekler beklemesin diye süreler kısa tutulur.
 builder.Services.AddStackExchangeRedisCache(options =>
