@@ -57,6 +57,14 @@ public sealed class RestaurantListTests(RestaurantApiFactory factory)
     }
 
     [Fact]
+    public async Task Missing_coordinates_return_400_not_500()
+    {
+        var response = await _client.GetAsync("/restaurants?lat=41", Ct);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
     public async Task Get_returns_delivery_zone_in_request_format()
     {
         var zone = Square(minLat: 37.00, minLng: 35.30); // Adana

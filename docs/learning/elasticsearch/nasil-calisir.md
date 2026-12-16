@@ -1,4 +1,4 @@
-# Elasticsearch senkronu: Postgres → Elasticsearch (nasıl çalışır)
+# Elasticsearch: senkron ve arama (nasıl çalışır)
 
 İlgili kararlar: ADR-0013 (outbox + polling, reindex), ADR-0014 (versiyon sayacı). Kavramlar ve mülakat soruları: [notlar.md](notlar.md) (Elasticsearch, sadece id taşıyan event), [../outbox/notlar.md](../outbox/notlar.md) (outbox, SKIP LOCKED, hata türleri), [../concurrency/notlar.md](../concurrency/notlar.md) (aggregate versiyonu, AsNoTracking tuzağı).
 
@@ -198,6 +198,26 @@ Commit edilir, sonraki turlarda tekrar denenir. 5. denemeden sonra `attempt_coun
 
 ---
 
+## Senaryo 5: Kullanıcı arama yapıyor
+
+`GET /restaurants/search?q=kofte&lat=40.99&lng=29.03`. Postgres'e hiç gidilmez, sadece Elasticsearch okunur.
+
+1. **Endpoint** (`SearchRestaurantsEndpoint`): URL → `SearchRestaurantsQuery`. `lat`/`lng` zorunlu (yoksa 400), `page` 1, `pageSize` 20 varsayılan.
+2. **Validator** (`ValidationBehavior` handler'dan önce): konum sınırları, sayfa ≤ 50, ilk 10.000 sonuç. Uymazsa 400, handler çağrılmaz.
+3. **Handler** (`SearchRestaurantsHandler`) tek sorgu kurar, **alias'a** (`restaurants`) gönderir:
+```
+filter:  isOpen = true, isArchived = false, deliveryZone ∋ (29.03, 40.99)   ← ele (evet/hayır)
+should:  ad uyuyor → 3 puan, menü uyuyor → 1 puan; en az biri uymalı        ← puanla
+         "uyuyor" = fuzzy (yazım hatası) VEYA önek ("kofte" → "koftecisi")
+sort:    puan ↓, eşitse mesafe ↑         (q boşsa: sadece mesafe)
+_source: id, name, location             (poligon gelmesin)
+```
+4. **Cevap:** `IsValidResponse` değilse → 503 (Elasticsearch yok / index henüz yok) ya da 500 (sorgu hatalı). Geçerliyse her sonuç için mesafe (`Wgs84.DistanceMeters`) hesaplanır, `{ items, total, page, pageSize }` döner.
+
+Dikkat: indexer'ın yazdığı değişiklik aramada ~1 sn sonra görünür (near real-time, refresh).
+
+---
+
 ## Kod haritası
 
 | Dosya | Ne zaman çalışır | Görevi |
@@ -210,6 +230,7 @@ Commit edilir, sonraki turlarda tekrar denenir. 5. denemeden sonra `attempt_coun
 | `.../Search/ElasticsearchIndexInitializer.cs` | Açılışta bir kez | Index hazır mı → değilse oluştur, doldur, alias'ı çevir |
 | `.../Search/RestaurantSearchDocument.cs` | Yazmadan önce | Aggregate'i arama dokümanına çevirir |
 | `.../Search/RestaurantSearchIndex.cs` | Index oluşturulurken | Adlar (alias, sürüm), Türkçe analyzer, mapping |
+| `Restaurant.Api/Features/SearchRestaurants/*` | Arama isteğinde | Doğrulama, Elasticsearch sorgusu (filter + sabit puan + mesafe), 503/500 ayrımı |
 
 ## Kendin dene (Compose)
 

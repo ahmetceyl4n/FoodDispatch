@@ -73,7 +73,12 @@ if (app.Configuration.GetValue<bool>("Database:SeedOnStartup"))
 }
 
 // Yakalanmayan exception'lar ProblemDetails olarak döner; çakışma 409, diğerleri 500.
-app.UseExceptionHandler();
+// İstisna: eksik/bozuk parametre (ör. lat yok). Geliştirme ortamında ASP.NET Core bunu exception olarak fırlatır;
+// içindeki durum kodu (400) kullanılır, yoksa istemcinin hatası 500 görünürdü.
+app.UseExceptionHandler(new ExceptionHandlerOptions
+{
+    StatusCodeSelector = ex => ex is BadHttpRequestException bad ? bad.StatusCode : StatusCodes.Status500InternalServerError,
+});
 // Gövdesiz hata yanıtları (ör. bozuk JSON → 400) da ProblemDetails formatında döner.
 app.UseStatusCodePages();
 
