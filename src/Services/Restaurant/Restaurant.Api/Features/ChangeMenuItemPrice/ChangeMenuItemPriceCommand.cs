@@ -1,7 +1,7 @@
 using BuildingBlocks.Domain;
 using BuildingBlocks.Infrastructure.Caching;
 using MediatR;
-using Restaurant.Api.Caching;
+using Restaurant.Api.Infrastructure.Caching;
 
 namespace Restaurant.Api.Features.ChangeMenuItemPrice;
 

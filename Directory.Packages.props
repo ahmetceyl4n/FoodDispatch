@@ -8,6 +8,7 @@
     <!-- EF Core 10.x: .NET 10 ile uyumlu (11.x .NET 11 ister). Npgsql 10.0.4 ile aynı EF sürümü (10.0.15). -->
     <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="10.0.15" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.15" />
     <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
     <PackageVersion Include="EFCore.NamingConventions" Version="10.0.1" />
     <!-- PostGIS tiplerini EF Core'da kullanmak için; Npgsql ile aynı sürüm (ADR-0011). -->
@@ -18,6 +19,8 @@
     <PackageVersion Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
     <!-- IDistributedCache'in Redis uygulaması (ADR-0010). -->
     <PackageVersion Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="10.0.16" />
+    <!-- Elasticsearch resmi .NET client'ı (ADR-0013). Client minor'ı sunucudan (9.5.7) yeni olmasın diye 9.5.x. -->
+    <PackageVersion Include="Elastic.Clients.Elasticsearch" Version="9.5.4" />
   </ItemGroup>
   <ItemGroup Label="Domain">
     <!-- Saf geometri kütüphanesi (Point, Polygon); veritabanına bağlanmaz, Domain'de serbest (ADR-0011). -->

@@ -2,10 +2,12 @@ using BuildingBlocks.Infrastructure.Behaviors;
 using BuildingBlocks.Infrastructure.Caching;
 using BuildingBlocks.Infrastructure.Http;
 using BuildingBlocks.Infrastructure.Persistence;
+using BuildingBlocks.Infrastructure.Persistence.Outbox;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Restaurant.Api.Features;
-using Restaurant.Api.Persistence;
+using Restaurant.Api.Infrastructure.Persistence;
+using Restaurant.Api.Infrastructure.Search;
 using StackExchange.Redis;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -15,7 +17,9 @@ builder.Services.AddDbContext<RestaurantDbContext>(options => options
         builder.Configuration.GetConnectionString("RestaurantDb"),
         npgsql => npgsql.UseNetTopologySuite()) // Point/Polygon ↔ PostGIS geometry (ADR-0011)
     .UseSnakeCaseNamingConvention() // MenuItem → menu_items, IsOpen → is_open
-    .AddInterceptors(new AggregateVersionInterceptor())); // Aggregate seviyesinde concurrency (ADR-0009)
+    .AddInterceptors(
+        new OutboxInterceptor(),             // önce: event'ler outbox satırına çevrilir (ADR-0013)
+        new AggregateVersionInterceptor())); // sonra: aggregate seviyesinde concurrency (ADR-0009)
 
 // Redis cache (ADR-0010). Redis ölürse istekler beklemesin diye süreler kısa tutulur.
 builder.Services.AddStackExchangeRedisCache(options =>
@@ -29,6 +33,11 @@ builder.Services.AddStackExchangeRedisCache(options =>
     options.ConfigurationOptions = redis;
     options.InstanceName = "restaurant-api:";      // Redis ortak; anahtarlar diğer servislerinkiyle karışmasın
 });
+
+// Restoran araması için Elasticsearch (ADR-0013). Veri Postgres'ten outbox ile kopyalanır:
+// indexer arka planda outbox'ı okur, index'i de o oluşturur (Elasticsearch kapalıysa API yine açılır).
+builder.Services.AddRestaurantSearch(builder.Configuration);
+builder.Services.AddHostedService<RestaurantSearchIndexer>();
 
 builder.Services.AddMediatR(cfg =>
 {
@@ -64,7 +73,12 @@ if (app.Configuration.GetValue<bool>("Database:SeedOnStartup"))
 }
 
 // Yakalanmayan exception'lar ProblemDetails olarak döner; çakışma 409, diğerleri 500.
-app.UseExceptionHandler();
+// İstisna: eksik/bozuk parametre (ör. lat yok). Geliştirme ortamında ASP.NET Core bunu exception olarak fırlatır;
+// içindeki durum kodu (400) kullanılır, yoksa istemcinin hatası 500 görünürdü.
+app.UseExceptionHandler(new ExceptionHandlerOptions
+{
+    StatusCodeSelector = ex => ex is BadHttpRequestException bad ? bad.StatusCode : StatusCodes.Status500InternalServerError,
+});
 // Gövdesiz hata yanıtları (ör. bozuk JSON → 400) da ProblemDetails formatında döner.
 app.UseStatusCodePages();
 

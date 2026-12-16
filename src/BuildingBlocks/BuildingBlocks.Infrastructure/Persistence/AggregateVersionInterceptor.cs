@@ -4,27 +4,31 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace BuildingBlocks.Infrastructure.Persistence;
 
-// Aggregate seviyesinde optimistic concurrency (ADR-0009).
-// Aggregate'in iç parçası (ör. MenuItem) değiştiğinde kök satırı da UPDATE edilir; böylece kökün
-// concurrency token'ı (Postgres'te xmin) değişir ve aynı aggregate'e eşzamanlı ikinci kayıt çakışma alır.
+// Aggregate seviyesinde optimistic concurrency (ADR-0009, ADR-0014).
+// Her aggregate kökünde "Version" adlı bir sayaç (shadow property, concurrency token) bulunur.
+// Aggregate'in herhangi bir parçası (ör. MenuItem) değiştiğinde kökün sayacı 1 artar; EF
+// "UPDATE ... SET version = @yeni WHERE version = @eski" çalıştırır ve eşzamanlı ikinci kayıt çakışma alır.
+// Aynı sayaç arama index'ine versiyon olarak gönderilir: eski veri yeniyi ezemez.
 // Varsayım: bir SaveChanges'ta tek bir aggregate değişir.
 public sealed class AggregateVersionInterceptor : SaveChangesInterceptor
 {
+    public const string VersionProperty = "Version";
+
     public override InterceptionResult<int> SavingChanges(
         DbContextEventData eventData, InterceptionResult<int> result)
     {
-        TouchAggregateRoots(eventData.Context);
+        BumpAggregateVersions(eventData.Context);
         return base.SavingChanges(eventData, result);
     }
 
     public override ValueTask<InterceptionResult<int>> SavingChangesAsync(
         DbContextEventData eventData, InterceptionResult<int> result, CancellationToken cancellationToken = default)
     {
-        TouchAggregateRoots(eventData.Context);
+        BumpAggregateVersions(eventData.Context);
         return base.SavingChangesAsync(eventData, result, cancellationToken);
     }
 
-    private static void TouchAggregateRoots(DbContext? context)
+    private static void BumpAggregateVersions(DbContext? context)
     {
         if (context is null)
             return;
@@ -39,9 +43,23 @@ public sealed class AggregateVersionInterceptor : SaveChangesInterceptor
         if (!hasChanges)
             return;
 
-        // Kendi alanı değişmemiş kökleri "değişti" say: EF "UPDATE ... WHERE xmin = @eski" çalıştırır.
-        // Added/Modified köklere dokunulmaz (yeni kökü Modified yapmak INSERT yerine UPDATE denemesine yol açar).
-        foreach (var entry in tracker.Entries().Where(e => e.Entity is IAggregateRoot && e.State == EntityState.Unchanged))
-            entry.State = EntityState.Modified;
+        // Root'lar tipinden bulunur: Restaurant IAggregateRoot'tur, MenuItem değildir.
+        foreach (var entry in tracker.Entries().Where(e => e.Entity is IAggregateRoot).ToList())
+        {
+            var version = entry.Property(VersionProperty);
+            switch (entry.State)
+            {
+                case EntityState.Added:
+                    version.CurrentValue = 1L;  // yeni aggregate: INSERT, ilk versiyon
+                    break;
+                case EntityState.Unchanged:     // sadece alt parçası (menü) değişti
+                case EntityState.Modified:      // kökün kendi alanı değişti
+                    // Sadece sayacı "değişti" işaretle (entry.State = Modified yazsaydık tüm kolonlar UPDATE edilirdi).
+                    // OriginalValue WHERE'de, CurrentValue SET'te kullanılır.
+                    version.CurrentValue = (long)version.OriginalValue! + 1;
+                    version.IsModified = true;
+                    break;
+            }
+        }
     }
 }

@@ -45,8 +45,12 @@ namespace Restaurant.Domain.Restaurants
                 return Result.Failure<Restaurant>(placeCheck.Error);
 
             // NTS şekilleri değiştirilebilir; dışarıdaki referans sonradan oynanırsa aggregate etkilenmesin diye kopya saklanır.
-            return Result.Success(new Restaurant(
-                Guid.NewGuid(), name.Trim(), (Point)location.Copy(), (Polygon)deliveryZone.Copy()));
+            var restaurant = new Restaurant(
+                Guid.NewGuid(), name.Trim(), (Point)location.Copy(), (Polygon)deliveryZone.Copy());
+
+            // Id ancak nesne oluşunca belli; event bu yüzden constructor'dan sonra üretilir.
+            restaurant.Raise(new RestaurantCreated(restaurant.Id, DateTimeOffset.UtcNow));
+            return Result.Success(restaurant);
         }
 
         public Result Rename(string name)
@@ -54,7 +58,13 @@ namespace Restaurant.Domain.Restaurants
             if (string.IsNullOrWhiteSpace(name))
                 return Result.Failure(RestaurantErrors.EmptyName);
 
-            Name = name.Trim();
+            var trimmed = name.Trim();
+            // Her event arama index'ine bir yazma demek (ADR-0013); değişmeyen şey için event üretilmez.
+            if (trimmed == Name)
+                return Result.Success();
+
+            Name = trimmed;
+            Raise(new RestaurantRenamed(Id, DateTimeOffset.UtcNow));
             return Result.Success();
         }
 
@@ -67,21 +77,31 @@ namespace Restaurant.Domain.Restaurants
 
             Location = (Point)location.Copy();
             DeliveryZone = (Polygon)deliveryZone.Copy();
+            Raise(new RestaurantRelocated(Id, DateTimeOffset.UtcNow));
             return Result.Success();
         }
 
         // Arşivlenen restoran sipariş almasın diye kapanır. Tekrar çağrılırsa bir şey değişmez.
+        // Açık restoran arşivlenince ayrıca RestaurantClosed üretilmez: okuyan taraf güncel durumu okur.
         public Result Archive()
         {
+            if (IsArchived)
+                return Result.Success();
+
             IsArchived = true;
             IsOpen = false;
+            Raise(new RestaurantArchived(Id, DateTimeOffset.UtcNow));
             return Result.Success();
         }
 
         // Arşivden çıkan restoran kapalı kalır; açmak ayrı bir karar (Open).
         public Result Unarchive()
         {
+            if (!IsArchived)
+                return Result.Success();
+
             IsArchived = false;
+            Raise(new RestaurantUnarchived(Id, DateTimeOffset.UtcNow));
             return Result.Success();
         }
 
@@ -141,12 +161,17 @@ namespace Restaurant.Domain.Restaurants
                 return Result.Failure(RestaurantErrors.NoAvailableItems);
 
             IsOpen = true;
+            Raise(new RestaurantOpened(Id, DateTimeOffset.UtcNow));
             return Result.Success();
         }
 
         public Result Close()
         {
+            if (!IsOpen)
+                return Result.Success();
+
             IsOpen = false;
+            Raise(new RestaurantClosed(Id, DateTimeOffset.UtcNow));
             return Result.Success();
         }
 

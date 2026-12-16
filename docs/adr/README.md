@@ -44,3 +44,5 @@ Bu kararı hangi koşulda yeniden düşünürüz?
 | [0010](0010-restoran-cache-tutarliligi.md) | Restoran cache'i: Redis, değişince silme ve yedek süre | Kabul edildi |
 | [0011](0011-teslimat-bolgesi-poligon.md) | Teslimat bölgesi: PostGIS poligonu | Kabul edildi |
 | [0012](0012-restoran-soft-delete.md) | Restoran silme: soft delete (arşivleme) | Kabul edildi |
+| [0013](0013-arama-senkronizasyonu-outbox.md) | Arama verisinin senkronizasyonu: outbox + polling | Kabul edildi |
+| [0014](0014-aggregate-versiyon-sayaci.md) | Aggregate versiyonu: xmin yerine sayaç | Kabul edildi |

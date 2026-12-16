@@ -1,3 +1,4 @@
+using BuildingBlocks.Domain;
 using FluentAssertions;
 using NetTopologySuite;
 using NetTopologySuite.Geometries;
@@ -15,8 +16,28 @@ public class RestaurantTests
     private static Polygon KadikoyZone => TestGeometries.KadikoyZone();
     private static Money Tl(decimal amount) => Money.Create(amount).Value;
 
-    private static RestaurantAggregate NewRestaurant() =>
-        RestaurantAggregate.Create("Köfteci", Kadikoy, KadikoyZone).Value;
+    // Olayları temizlenmiş restoran: testler sadece kendi çağırdığı metodun olaylarını görür.
+    private static RestaurantAggregate NewRestaurant()
+    {
+        var restaurant = RestaurantAggregate.Create("Köfteci", Kadikoy, KadikoyZone).Value;
+        restaurant.ClearDomainEvents();
+        return restaurant;
+    }
+
+    // Açık, olayları temizlenmiş restoran.
+    private static RestaurantAggregate OpenRestaurant()
+    {
+        var (restaurant, _) = RestaurantWithOneItem();
+        restaurant.Open();
+        restaurant.ClearDomainEvents();
+        return restaurant;
+    }
+
+    private static void ShouldRaiseOnly<TEvent>(RestaurantAggregate restaurant)
+        where TEvent : IDomainEvent =>
+        restaurant.DomainEvents.Should().ContainSingle()
+            .Which.Should().BeOfType<TEvent>()
+            .Which.Should().BeEquivalentTo(new { RestaurantId = restaurant.Id });
 
     // Menüsünde tek satılabilir ürün olan, olayları temizlenmiş restoran.
     private static (RestaurantAggregate Restaurant, MenuItem Item) RestaurantWithOneItem()
@@ -434,5 +455,161 @@ public class RestaurantTests
     public void ChangePrice_with_unknown_item_fails()
     {
         NewRestaurant().ChangePrice(Guid.NewGuid(), Tl(10)).Error.Should().Be(RestaurantErrors.MenuItemNotFound);
+    }
+
+    // --- Domain events (ADR-0013: her değişiklik arama index'ine haber verir) ---
+
+    [Fact]
+    public void Create_raises_RestaurantCreated()
+    {
+        var restaurant = RestaurantAggregate.Create("Köfteci", Kadikoy, KadikoyZone).Value;
+
+        ShouldRaiseOnly<RestaurantCreated>(restaurant);
+    }
+
+    [Fact]
+    public void Rename_raises_RestaurantRenamed()
+    {
+        var restaurant = NewRestaurant();
+
+        restaurant.Rename("Köfteci Ramiz");
+
+        ShouldRaiseOnly<RestaurantRenamed>(restaurant);
+    }
+
+    [Fact]
+    public void Rename_to_same_name_raises_nothing()
+    {
+        var restaurant = NewRestaurant();
+
+        restaurant.Rename("  Köfteci ").IsSuccess.Should().BeTrue();
+
+        restaurant.DomainEvents.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Rename_with_empty_name_raises_nothing()
+    {
+        var restaurant = NewRestaurant();
+
+        restaurant.Rename(" ");
+
+        restaurant.DomainEvents.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Relocate_raises_RestaurantRelocated()
+    {
+        var restaurant = NewRestaurant();
+        var besiktasZone = TestGeometries.Square(minLat: 41.03, minLng: 28.99, size: 0.04);
+
+        restaurant.Relocate(TestGeometries.Point(41.04, 29.00), besiktasZone);
+
+        ShouldRaiseOnly<RestaurantRelocated>(restaurant);
+    }
+
+    [Fact]
+    public void Failed_relocate_raises_nothing()
+    {
+        var restaurant = NewRestaurant();
+        var besiktasZone = TestGeometries.Square(minLat: 41.03, minLng: 28.99, size: 0.04);
+
+        restaurant.Relocate(Kadikoy, besiktasZone);
+
+        restaurant.DomainEvents.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Open_raises_RestaurantOpened()
+    {
+        var (restaurant, _) = RestaurantWithOneItem();
+
+        restaurant.Open();
+
+        ShouldRaiseOnly<RestaurantOpened>(restaurant);
+    }
+
+    [Fact]
+    public void Open_when_already_open_raises_nothing()
+    {
+        var restaurant = OpenRestaurant();
+
+        restaurant.Open();
+
+        restaurant.DomainEvents.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Failed_open_raises_nothing()
+    {
+        var restaurant = NewRestaurant();
+
+        restaurant.Open();
+
+        restaurant.DomainEvents.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Close_raises_RestaurantClosed()
+    {
+        var restaurant = OpenRestaurant();
+
+        restaurant.Close();
+
+        ShouldRaiseOnly<RestaurantClosed>(restaurant);
+    }
+
+    [Fact]
+    public void Close_when_already_closed_raises_nothing()
+    {
+        var restaurant = NewRestaurant();
+
+        restaurant.Close().IsSuccess.Should().BeTrue();
+
+        restaurant.DomainEvents.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Archive_open_restaurant_raises_only_RestaurantArchived()
+    {
+        var restaurant = OpenRestaurant();
+
+        restaurant.Archive();
+
+        ShouldRaiseOnly<RestaurantArchived>(restaurant);
+    }
+
+    [Fact]
+    public void Archive_when_already_archived_raises_nothing()
+    {
+        var restaurant = NewRestaurant();
+        restaurant.Archive();
+        restaurant.ClearDomainEvents();
+
+        restaurant.Archive();
+
+        restaurant.DomainEvents.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Unarchive_raises_RestaurantUnarchived()
+    {
+        var restaurant = NewRestaurant();
+        restaurant.Archive();
+        restaurant.ClearDomainEvents();
+
+        restaurant.Unarchive();
+
+        ShouldRaiseOnly<RestaurantUnarchived>(restaurant);
+    }
+
+    [Fact]
+    public void Unarchive_when_not_archived_raises_nothing()
+    {
+        var restaurant = NewRestaurant();
+
+        restaurant.Unarchive().IsSuccess.Should().BeTrue();
+
+        restaurant.DomainEvents.Should().BeEmpty();
     }
 }

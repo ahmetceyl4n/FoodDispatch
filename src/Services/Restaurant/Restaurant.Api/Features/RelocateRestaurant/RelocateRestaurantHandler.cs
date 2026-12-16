@@ -1,7 +1,7 @@
 using BuildingBlocks.Domain;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
-using Restaurant.Api.Persistence;
+using Restaurant.Api.Infrastructure.Persistence;
 using Restaurant.Api.Spatial;
 using Restaurant.Domain.Restaurants;
 

@@ -9,8 +9,13 @@
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL.NetTopologySuite" />
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
     <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" />
+    <PackageReference Include="Elastic.Clients.Elasticsearch" />
     <!-- Sadece migration üretmek için (dotnet ef); yayınlanan uygulamaya girmez. -->
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Integration testleri internal arama tiplerini (ör. index doldurma) doğrudan çağırabilsin. -->
+    <InternalsVisibleTo Include="Restaurant.IntegrationTests" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Restaurant.Domain\Restaurant.Domain.csproj" />

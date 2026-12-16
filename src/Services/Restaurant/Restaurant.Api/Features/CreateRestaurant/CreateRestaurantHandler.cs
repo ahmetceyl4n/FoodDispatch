@@ -1,6 +1,6 @@
 using BuildingBlocks.Domain;
 using MediatR;
-using Restaurant.Api.Persistence;
+using Restaurant.Api.Infrastructure.Persistence;
 using Restaurant.Api.Spatial;
 using RestaurantAggregate = Restaurant.Domain.Restaurants.Restaurant;
 

@@ -1,0 +1,52 @@
+# General: repo, CI ve domain modelleme
+
+Projenin iskeletine ve domain modelleme alışkanlıklarına dair küçük notlar.
+
+## Monorepo ve mikroservis bağımsızlığı (adım 0, 2026-12-05)
+- Ne: Kod organizasyonu (tek repo, tek solution) ile çalışma zamanı organizasyonu (ayrı process, image, veritabanı) birbirinden bağımsız kararlardır.
+- Neden kullandık: Tek kişilik projede tek solution en az yükü getiriyor; servis sınırını solution değil, mimari testler (NetArchTest) ve servis başına CI path filtreleri koruyor.
+- Alternatifler: Servis başına solution (senkron tutma yükü), BuildingBlocks'u NuGet paketi yapmak (sürümleme yükü), polyrepo (tek kişi için gereksiz).
+
+## Path-filtered CI ve required status checks (adım 0, 2026-12-05)
+- Ne: Monorepo'da sadece değişen servisi build etmek için path filtresi kullanılır. Branch protection'da zorunlu olan kontrol hiç çalışmazsa PR "bekliyor" durumunda takılı kalır.
+- Neden kullandık: Workflow her zaman çalışıyor; `dorny/paths-filter` ile servis job'ları gerektiğinde atlanıyor. Zorunlu kontrol tek bir `ci-passed` job'ı; atlanan job'ları başarı, başarısız olanları hata sayıyor.
+- Alternatifler: GitHub'ın `on.pull_request.paths` filtresi (workflow hiç tetiklenmeyince zorunlu kontrol takılıyor), her şeyi her PR'da build etmek (servis sayısı arttıkça yavaşlar).
+
+## Static factory method + private constructor (adım 1, 2026-12-10)
+- Ne: Nesne `new` ile değil, sınıf üzerinden çağrılan statik bir metotla (`Restaurant.Create(...)`) oluşturulur. Constructor private'tır, sadece alanları doldurur; kural kontrolünü `Create` yapar ve `Result<T>` döner.
+- Neden kullandık: Constructor `Result` döndüremez, hata için tek yolu exception fırlatmaktır. Bizim kuralımız "beklenen iş hataları `Result` ile döner". Private constructor sayesinde geçersiz nesne hiç oluşamaz. `Money`, `GeoLocation` ve `Restaurant` bu deseni kullanıyor.
+- Alternatifler: Public constructor + exception (beklenen hata için exception, kuralımıza aykırı ve pahalı); public constructor + ayrı `IsValid()` (kontrolü çağırmayı unutan geçersiz nesne üretir).
+
+## Input validation ve domain invariants (adım 1, 2026-12-10)
+- Ne: Girdi doğrulaması "istek düzgün mü?" diye sorar (boş isim, uzunluk, format); sadece isteğe bakar ve API katmanındaki validator'da durur. Domain invariant'ı "bu işlem mevcut duruma göre yapılabilir mi?" diye sorar (menüde aynı isimde ürün var mı, son satılabilir ürün mü); aggregate'in durumunu bilmeyi gerektirir ve aggregate'te durur.
+- Neden kullandık: Boş isim gibi basit kontroller iki yerde de var; bu tekrar değil, çift koruma. Domain kontrolü zorunlu, çünkü aggregate'i endpoint dışında seed verisi, consumer'lar ve testler de çağırıyor. Validator ise kullanıcı için: aggregate'i DB'den yüklemeden erken reddeder, tüm hataları birden ve alan bazında döner.
+- Alternatifler: Sadece validator (validator'ı atlayan her yoldan geçersiz veri girer); sadece domain (çalışır ama hatalar tek tek ve geç döner); durum gerektiren kuralları validator'a koymak (validator DB'ye sorgu atar, kural iki yere dağılır).
+
+## EF Core materialization: private parameterless constructor (adım 1, 2026-12-11)
+- Ne: EF Core veritabanından okuduğu satırdan nesne kurarken ya constructor'ı kolon değerleriyle çağırır ya da boş nesne kurup alanları tek tek doldurur. Constructor bir value object parametresi alıyorsa (`MenuItem(Guid id, string name, Money price)`) EF birinci yolu kullanamaz; iki kolonu (`price_amount`, `price_currency`) birleştirip `Money` olarak geçiremez. Bu durumda parametresiz bir constructor gerekir.
+- Neden kullandık: `Restaurant` (`GeoLocation` alıyor) ve `MenuItem` (`Money` alıyor) için `private` parametresiz constructor ekledik. EF private constructor'ı reflection ile çağırabiliyor, bizim kodumuz çağıramıyor. Böylece geçersiz boş nesne kurma kapısı sadece EF'e açık. Domain yine EF'e referans vermiyor.
+- Alternatifler: `public` parametresiz constructor (herkes geçersiz nesne kurabilir); constructor'ı ilkel tiplerle yazmak (`decimal amount, string currency`) (EF için domain tasarımı bozulur); ayrı persistence modeli ve mapping (her aggregate için ikinci bir sınıf, bu proje için fazla yük).
+
+---
+
+## Mülakat soruları
+
+**Monorepo ve mikroservis bağımsızlığı**
+
+- "Tek solution'daki servisler gerçekten mikroservis mi?" Evet. Mikroservisi ayrı deploy, ayrı veri ve ağ üzerinden iletişim tanımlar; solution sadece IDE ve build için bir proje listesi. Google'ın monorepo'su da binlerce bağımsız servisi barındırıyor.
+
+**Path-filtered CI ve required status checks**
+
+- "BuildingBlocks değişince ne olur?" Ortak klasörler her servisin filtresinde var, bu yüzden tüm servisler build ve test edilir. Ortak kod servisleri birbirine bağlar; BuildingBlocks'un küçük tutulmasının bir nedeni de bu.
+
+**Static factory method + private constructor**
+
+- "Neden constructor yerine `Create` metodu?" Constructor ya nesne döner ya exception fırlatır; "başarısız oldu, sebebi şu" diyemez. Factory metot doğrulayıp `Result` döner ve metoda bir isim verir (`Create`, ileride `Reopen` gibi). Private constructor ise kuralları atlayarak nesne oluşturmayı engeller.
+
+**Input validation ve domain invariants**
+
+- "Validator varken domain'de neden tekrar kontrol ediyorsun?" Domain son savunma hattıdır ve kim çağırırsa çağırsın kendi kuralını korur; validator ise kullanıcı deneyimi içindir. Validator silinse sistem doğru kalır, domain kontrolü silinse bozulur.
+
+**EF Core materialization: private parameterless constructor**
+
+- "Aggregate'inde neden private boş constructor var?" EF Core value object parametrelerini constructor'a bağlayamıyor; nesneyi boş kurup alanları doldurması gerekiyor. Private olduğu için kendi kodumuz kuralları atlayıp geçersiz nesne kuramıyor. Bu, domain'in EF'e verdiği tek ödün.
