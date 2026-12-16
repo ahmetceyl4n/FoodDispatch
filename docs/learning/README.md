@@ -9,12 +9,12 @@ Bildiğim ve bilmediğim konuların listesi `topics.md` (yerel, repoda yok).
 
 | Konu | Ne var | Dosyalar |
 | --- | --- | --- |
-| [Arama](arama/) | Elasticsearch, Türkçe analyzer, mapping, reindex ve alias, sadece id taşıyan event | [notlar](arama/notlar.md) · [nasıl çalışır](arama/nasil-calisir.md) |
-| [Outbox](outbox/) | Aynı transaction'da event, polling, SKIP LOCKED, hata türleri ve backoff, domain/integration event | [notlar](outbox/notlar.md) · akış: [arama/nasil-calisir](arama/nasil-calisir.md) |
-| [Tutarlılık](tutarlilik/) | Aggregate versiyonu, xmin → sayaç, AsNoTracking tuzağı | [notlar](tutarlilik/notlar.md) |
-| [Cache](cache/) | Redis cache, değişince silme + TTL | [notlar](cache/notlar.md) |
-| [Konum](konum/) | PostGIS, teslimat bölgesi, NTS | [notlar](konum/notlar.md) |
-| [Genel](genel/) | Monorepo, CI, factory method, doğrulama, EF constructor | [notlar](genel/notlar.md) |
+| [Elasticsearch](elasticsearch/) | Elasticsearch, Türkçe analyzer, mapping, reindex ve alias, sadece id taşıyan event | [notlar](elasticsearch/notlar.md) · [nasıl çalışır](elasticsearch/nasil-calisir.md) |
+| [Outbox](outbox/) | Aynı transaction'da event, polling, SKIP LOCKED, hata türleri ve backoff, domain/integration event | [notlar](outbox/notlar.md) · akış: [elasticsearch/nasil-calisir](elasticsearch/nasil-calisir.md) |
+| [Concurrency](concurrency/) | Aggregate versiyonu, xmin → sayaç, AsNoTracking tuzağı | [notlar](concurrency/notlar.md) |
+| [Caching](caching/) | Redis cache, değişince silme + TTL | [notlar](caching/notlar.md) |
+| [Geospatial](geospatial/) | PostGIS, teslimat bölgesi, NTS | [notlar](geospatial/notlar.md) |
+| [General](general/) | Monorepo, CI, factory method, doğrulama, EF constructor | [notlar](general/notlar.md) |
 
 ## Not şablonu
 

@@ -1,6 +1,6 @@
-# Arama senkronu: Postgres → Elasticsearch
+# Elasticsearch senkronu: Postgres → Elasticsearch (nasıl çalışır)
 
-İlgili kararlar: ADR-0013 (outbox + polling, reindex), ADR-0014 (versiyon sayacı). Kavramlar ve mülakat soruları: [notlar.md](notlar.md) (Elasticsearch, sadece id taşıyan event), [../outbox/notlar.md](../outbox/notlar.md) (outbox, SKIP LOCKED, hata türleri), [../tutarlilik/notlar.md](../tutarlilik/notlar.md) (aggregate versiyonu, AsNoTracking tuzağı).
+İlgili kararlar: ADR-0013 (outbox + polling, reindex), ADR-0014 (versiyon sayacı). Kavramlar ve mülakat soruları: [notlar.md](notlar.md) (Elasticsearch, sadece id taşıyan event), [../outbox/notlar.md](../outbox/notlar.md) (outbox, SKIP LOCKED, hata türleri), [../concurrency/notlar.md](../concurrency/notlar.md) (aggregate versiyonu, AsNoTracking tuzağı).
 
 ## Büyük resim
 

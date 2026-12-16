@@ -1,8 +1,8 @@
-# Cache
+# Caching
 
 Restoran okumalarında Redis cache ve tutarlılığı (ADR-0010).
 
-## Cache tutarlılığı: değişince silme + yedek süre (adım 1, 2026-12-11)
+## Cache-aside ve cache invalidation (TTL yedekli) (adım 1, 2026-12-11)
 - Ne: Postgres ve Redis ayrı sistemler; ikisi tek transaction'da güncellenemez. Veri değişince cache'teki kopya silinir (asıl yöntem). Ayrıca her kopyaya Redis'e yazılırken bir ömür (TTL) verilir; silme kaçarsa (silme hata verdi, uygulama tam o anda öldü, ya da eski veriyi okuyan bir istek silmeden sonra geri yazdı) yanlış veri en fazla bu süre kadar kalır.
 - Neden kullandık: Kapanmış bir restoranın açık görünmesi kabul edilemez, bu yüzden sadece süreye güvenmedik. Silme tek bir MediatR behavior'ında (`CacheInvalidationBehavior`), sadece sonuç başarılıysa çalışıyor. Redis ölürse okuma Postgres'e düşüyor, yazma başarılı dönüyor; timeout'lar 1 sn ve `FailFast` ile istekler beklemiyor (ADR-0010).
 - Kim ne yapıyor:
@@ -17,6 +17,6 @@ Restoran okumalarında Redis cache ve tutarlılığı (ADR-0010).
 
 ## Mülakat soruları
 
-**Cache tutarlılığı: değişince silme + yedek süre**
+**Cache-aside ve cache invalidation (TTL yedekli)**
 
 - "Değişince siliyorsan TTL'e neden ihtiyaç var?" Silme kayıttan sonra ayrı bir çağrı; arada hata, çökme ya da yarış olursa kopya hiç silinmez. TTL, kopya Redis'e yazılırken verildiği için uygulama ölü olsa bile Redis onu kendisi siler; yanlış veri sonsuza kadar değil, en fazla TTL kadar yaşar.
