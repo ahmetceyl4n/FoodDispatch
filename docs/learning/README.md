@@ -14,6 +14,8 @@ Bildiğim ve bilmediğim konuların listesi `topics.md` (yerel, repoda yok).
 | [Concurrency](concurrency/) | Aggregate versiyonu, xmin → sayaç, AsNoTracking tuzağı | [notlar](concurrency/notlar.md) |
 | [Caching](caching/) | Redis cache, değişince silme + TTL | [notlar](caching/notlar.md) |
 | [Geospatial](geospatial/) | PostGIS, teslimat bölgesi, NTS | [notlar](geospatial/notlar.md) |
+| [API Gateway](api-gateway/) | YARP, route/cluster, gateway'in görevleri | [notlar](api-gateway/notlar.md) |
+| [Authentication](authentication/) | JWT nerede doğrulanır, RSA ve JWKS | [notlar](authentication/notlar.md) |
 | [General](general/) | Monorepo, CI, factory method, doğrulama, EF constructor | [notlar](general/notlar.md) |
 
 ## Not şablonu
