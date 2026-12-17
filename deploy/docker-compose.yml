@@ -61,8 +61,7 @@ services:
       ConnectionStrings__Elasticsearch: "http://elasticsearch:9200"
       Database__MigrateOnStartup: "true"        # Tek kopya çalıştığı için açılışta migration güvenli
       Database__SeedOnStartup: "true"           # Örnek İstanbul restoranları (sadece lokal)
-    ports:
-      - "5101:8080"
+    # Port dışarı açılmaz: istekler sadece gateway üzerinden gelir (ADR-0015).
     depends_on:
       postgres:
         condition: service_healthy
@@ -70,6 +69,19 @@ services:
         condition: service_healthy
       # Elasticsearch beklenmez: API onsuz da çalışır, indexer arka planda bağlanmayı dener.
       elasticsearch:
+        condition: service_started
+
+  # Tek giriş noktası (YARP). Route'lar appsettings.json'da; burada sadece servis adresleri ezilir.
+  gateway:
+    build:
+      context: ..
+      dockerfile: src/Gateway/Gateway.Api/Dockerfile
+    environment:
+      ReverseProxy__Clusters__restaurant__Destinations__primary__Address: "http://restaurant-api:8080"
+    ports:
+      - "5100:8080"
+    depends_on:
+      restaurant-api:
         condition: service_started
 
 volumes:

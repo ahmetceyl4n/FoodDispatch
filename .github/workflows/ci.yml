@@ -26,6 +26,7 @@ jobs:
       pull-requests: read
     outputs:
       restaurant: ${{ steps.filter.outputs.restaurant }}
+      gateway: ${{ steps.filter.outputs.gateway }}
     steps:
       - uses: actions/checkout@v5
       - uses: dorny/paths-filter@v3
@@ -43,6 +44,10 @@ jobs:
               - *shared
               - 'src/Services/Restaurant/**'
               - 'tests/Restaurant/**'
+            gateway:
+              - *shared
+              - 'src/Gateway/**'
+              - 'tests/Gateway/**'
 
   # Her PR'da: format kontrolü, tüm solution'ın build'i ve mimari testler.
   common:
@@ -77,10 +82,30 @@ jobs:
       - name: Docker image build
         run: docker build -f src/Services/Restaurant/Restaurant.Api/Dockerfile -t restaurant-api:${{ github.sha }} .
 
+  gateway:
+    needs: changes
+    if: needs.changes.outputs.gateway == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet build src/Gateway/Gateway.Api -c Release
+      - name: Test
+        # Gateway test projesi bu adımın sonunda eklenecek; o zamana kadar bu adım atlanır.
+        run: |
+          shopt -s nullglob
+          projects=(tests/Gateway/*/*.csproj)
+          if [ ${#projects[@]} -eq 0 ]; then echo "Henüz test projesi yok"; exit 0; fi
+          for p in "${projects[@]}"; do dotnet test --project "$p" -c Release; done
+      - name: Docker image build
+        run: docker build -f src/Gateway/Gateway.Api/Dockerfile -t gateway:${{ github.sha }} .
+
   # Branch protection'da zorunlu tutulan TEK kontrol. Atlanan servis job'ları başarı sayılır.
   ci-passed:
     if: always()
-    needs: [changes, common, restaurant]
+    needs: [changes, common, restaurant, gateway]
     runs-on: ubuntu-latest
     steps:
       - name: Tüm job'lar başarılı veya atlandı mı?

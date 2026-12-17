@@ -3,7 +3,7 @@
 import http from 'k6/http';
 import { check } from 'k6';
 
-const BASE_URL = __ENV.BASE_URL || 'http://localhost:5101';
+const BASE_URL = __ENV.BASE_URL || 'http://localhost:5100';
 
 export const options = {
   vus: 50,            // aynı anda 50 sanal kullanıcı
