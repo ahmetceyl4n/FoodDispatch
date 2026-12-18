@@ -15,7 +15,7 @@ Bildiğim ve bilmediğim konuların listesi `topics.md` (yerel, repoda yok).
 | [Caching](caching/) | Redis cache, değişince silme + TTL | [notlar](caching/notlar.md) |
 | [Geospatial](geospatial/) | PostGIS, teslimat bölgesi, NTS | [notlar](geospatial/notlar.md) |
 | [API Gateway](api-gateway/) | YARP, route/cluster, gateway'in görevleri | [notlar](api-gateway/notlar.md) |
-| [Authentication](authentication/) | JWT nerede doğrulanır, RSA ve JWKS | [notlar](authentication/notlar.md) |
+| [Authentication](authentication/) | JWT nerede doğrulanır, RSA ve JWKS, ASP.NET Identity, login güvenliği | [notlar](authentication/notlar.md) · [nasıl çalışır](authentication/nasil-calisir.md) |
 | [General](general/) | Monorepo, CI, factory method, doğrulama, EF constructor | [notlar](general/notlar.md) |
 
 ## Not şablonu

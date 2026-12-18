@@ -18,14 +18,17 @@ Token'ları üretecek bir yer yok. Plan kimlik doğrulamayı bilerek basit tutuy
 
 - Birden fazla doğrulayan varken simetrik anahtar her doğrulayanı aynı zamanda token üretebilen biri yapar. Asimetrik imzada üretme yetkisi tek yerde kalır.
 
+**Kullanıcılar: Postgres + ASP.NET Identity (2026-12-17).** Seçenekler: Postgres'te gerçek tablo, ASP.NET Identity ile (A) ya da kodda sabit bir kullanıcı listesi, veritabanı yok (B). Gerekçe: gerçek bir sistemde kullanıcıların bir tabloda durması gerekir; müşteri hesap açabilmeli.
+
 ## Sonuçlar
 
-- Yeni bir servis: `Identity`. Bilerek basit: seed edilmiş kullanıcılar (müşteri, restoran sahibi, kurye rolleri), bir login endpoint'i ve JWKS endpoint'i. Kayıt, şifre sıfırlama, refresh token yok.
+- Yeni bir servis: `Identity`, kendi veritabanıyla (`identity`, ADR-0003'teki gibi ayrı kullanıcı). Kayıt, login ve JWKS endpoint'leri var; şifre sıfırlama, e-posta doğrulama ve refresh token yok. Roller: müşteri, restoran sahibi, kurye.
+- Identity sadece giriş bilgilerini (e-posta, şifre hash'i, rol) tutar. Kullanıcıya ait iş bilgisi onu kullanan serviste durur (restoran sahipliği Restaurant'ta, adres siparişi kullanan serviste); servisleri birbirine bağlayan şey token'daki kullanıcı id'si (`sub`).
 - Gateway ve servisler imza anahtarını Identity'nin JWKS endpoint'inden alır (`Authority` / metadata ile); anahtar config'e kopyalanmaz.
 - Identity bir iş alanı değil, destekleyici bir servis; ADR-0004'teki altı bounded context değişmez.
 - Gateway ve servisler açılışta Identity'ye ulaşamazsa token doğrulayamaz; anahtar bir kez alındıktan sonra önbellekte tutulduğu için Identity'nin sonradan kısa süre kapanması mevcut doğrulamayı durdurmaz.
-- Private key lokalde user-secrets ya da `.env` ile verilir, commit edilmez.
+- Private key bir PEM dosyasında durur (`deploy/secrets/`, commit edilmez); Compose'da secret olarak dosya şeklinde bağlanır. Token hiçbir yerde saklanmaz; süresi (60 dk) dolmadan iptal edilemez.
 
 ## Ne zaman değiştiririz
 
-- Gerçek kullanıcı kaydı, sosyal giriş, refresh token ya da üçüncü taraf istemciler gerekirse Identity servisi yerine hazır bir kimlik sağlayıcıya (Keycloak, Entra ID) geçilir. Servisler JWKS ile doğruladığı için onlarda değişen sadece `Authority` adresi olur.
+- Sosyal giriş, refresh token, token iptali ya da üçüncü taraf istemciler gerekirse Identity servisi yerine hazır bir kimlik sağlayıcıya (Keycloak, Entra ID) geçilir. Servisler JWKS ile doğruladığı için onlarda değişen sadece `Authority` adresi olur.
