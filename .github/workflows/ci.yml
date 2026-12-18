@@ -27,6 +27,7 @@ jobs:
     outputs:
       restaurant: ${{ steps.filter.outputs.restaurant }}
       gateway: ${{ steps.filter.outputs.gateway }}
+      identity: ${{ steps.filter.outputs.identity }}
     steps:
       - uses: actions/checkout@v5
       - uses: dorny/paths-filter@v3
@@ -44,6 +45,10 @@ jobs:
               - *shared
               - 'src/Services/Restaurant/**'
               - 'tests/Restaurant/**'
+            identity:
+              - *shared
+              - 'src/Services/Identity/**'
+              - 'tests/Identity/**'
             gateway:
               - *shared
               - 'src/Gateway/**'
@@ -82,6 +87,22 @@ jobs:
       - name: Docker image build
         run: docker build -f src/Services/Restaurant/Restaurant.Api/Dockerfile -t restaurant-api:${{ github.sha }} .
 
+  identity:
+    needs: changes
+    if: needs.changes.outputs.identity == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet build src/Services/Identity/Identity.Api -c Release
+      - name: Test
+        run: |
+          for p in tests/Identity/*/*.csproj; do dotnet test --project "$p" -c Release; done
+      - name: Docker image build
+        run: docker build -f src/Services/Identity/Identity.Api/Dockerfile -t identity-api:${{ github.sha }} .
+
   gateway:
     needs: changes
     if: needs.changes.outputs.gateway == 'true'
@@ -105,7 +126,7 @@ jobs:
   # Branch protection'da zorunlu tutulan TEK kontrol. Atlanan servis job'ları başarı sayılır.
   ci-passed:
     if: always()
-    needs: [changes, common, restaurant, gateway]
+    needs: [changes, common, restaurant, identity, gateway]
     runs-on: ubuntu-latest
     steps:
       - name: Tüm job'lar başarılı veya atlandı mı?
