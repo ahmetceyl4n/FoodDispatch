@@ -9,6 +9,10 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
     <PackageReference Include="MediatR" />
     <PackageReference Include="FluentValidation" />
+    <!-- Servislerin ortak JWT doğrulama kaydı (ADR-0015). -->
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <!-- JwtBearer'ın getirdiği 10.0.2 güvenlik açığı içeriyor; Directory.Packages.props'taki düzeltilmiş sürüm kullanılır. -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\BuildingBlocks.Domain\BuildingBlocks.Domain.csproj" />

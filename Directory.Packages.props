@@ -13,6 +13,8 @@
     <PackageVersion Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.16" />
     <!-- JWT üretmek (Identity) ve doğrulamak için; JwtSecurityTokenHandler'ın yerini alan JsonWebTokenHandler. -->
     <PackageVersion Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.25.0" />
+    <!-- Gateway ve servislerde token doğrulaması (ADR-0015); Authority verilince anahtarı discovery + JWKS'ten alır. -->
+    <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.16" />
     <!-- JsonWebTokens 8.25.0'ın getirdiği 10.0.2 güvenlik açığı içeriyor (GHSA-jhxf-6qff-p2jg); düzeltilmiş sürüme sabitlenir. -->
     <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
     <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
