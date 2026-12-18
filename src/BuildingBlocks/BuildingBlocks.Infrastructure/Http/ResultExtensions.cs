@@ -6,7 +6,7 @@ namespace BuildingBlocks.Infrastructure.Http;
 public static class ResultExtensions
 {
     // Başarısız bir Result'ı RFC 9457 ProblemDetails yanıtına çevirir.
-    // ErrorType → HTTP durum kodu eşlemesi tek yerde: Validation 400, NotFound 404, Conflict 409, Unavailable 503, diğerleri 500.
+    // ErrorType → HTTP durum kodu eşlemesi tek yerde: Validation 400, NotFound 404, Conflict 409, Unauthorized 401, Forbidden 403, Unavailable 503, diğerleri 500.
     public static IResult ToProblem(this Result result)
     {
         ArgumentNullException.ThrowIfNull(result);
@@ -25,6 +25,8 @@ public static class ResultExtensions
             ErrorType.Validation => StatusCodes.Status400BadRequest,
             ErrorType.NotFound => StatusCodes.Status404NotFound,
             ErrorType.Conflict => StatusCodes.Status409Conflict,
+            ErrorType.Unauthorized => StatusCodes.Status401Unauthorized,
+            ErrorType.Forbidden => StatusCodes.Status403Forbidden,
             ErrorType.Unavailable => StatusCodes.Status503ServiceUnavailable,
             _ => StatusCodes.Status500InternalServerError,
         };

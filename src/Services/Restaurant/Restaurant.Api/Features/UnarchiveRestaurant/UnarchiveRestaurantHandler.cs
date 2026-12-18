@@ -14,7 +14,7 @@ internal sealed class UnarchiveRestaurantHandler(RestaurantDbContext db) : IRequ
         if (restaurant is null)
             return Result.Failure(RestaurantErrors.RestaurantNotFound);
 
-        var result = restaurant.Unarchive();
+        var result = restaurant.Unarchive(command.ActorId);
         if (result.IsFailure)
             return result;
 

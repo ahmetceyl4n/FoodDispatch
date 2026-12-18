@@ -37,7 +37,7 @@ public sealed class RestaurantSearchIndexingTests(RestaurantApiFactory factory)
         var id = await CreateRestaurantAsync("Eski Ad");
         await WaitForAsync(id, doc => doc?.Name == "Eski Ad");
 
-        await ChangeAsync(id, r => r.Rename("Yeni Ad"));
+        await ChangeAsync(id, r => r.Rename(TestAuth.OwnerId, "Yeni Ad"));
 
         var indexed = await WaitForAsync(id, doc => doc?.Name == "Yeni Ad");
         indexed!.Name.Should().Be("Yeni Ad");
@@ -67,7 +67,7 @@ public sealed class RestaurantSearchIndexingTests(RestaurantApiFactory factory)
         newer.IsValidResponse.Should().BeTrue(newer.DebugInformation);
 
         // Restoran değişir (versiyon 2): indexer 409 alır, bunu başarı sayar.
-        await ChangeAsync(id, r => r.Rename("Eski Veri"));
+        await ChangeAsync(id, r => r.Rename(TestAuth.OwnerId, "Eski Veri"));
         await WaitUntilOutboxProcessedAsync(id);
 
         (await GetAsync(id))!.Name.Should().Be("Daha Yeni");
@@ -114,12 +114,12 @@ public sealed class RestaurantSearchIndexingTests(RestaurantApiFactory factory)
     private async Task<Guid> CreateRestaurantAsync(string name, string available = "Ayran", string? unavailable = null)
     {
         await using var db = factory.CreateDbContext();
-        var restaurant = RestaurantAggregate.Create(name, TestZones.Point(40.99, 29.03), TestZones.Kadikoy()).Value;
-        restaurant.AddMenuItem(available, Money.Create(50m).Value);
+        var restaurant = RestaurantAggregate.Create(TestAuth.OwnerId, name, TestZones.Point(40.99, 29.03), TestZones.Kadikoy()).Value;
+        restaurant.AddMenuItem(TestAuth.OwnerId, available, Money.Create(50m).Value);
         if (unavailable is not null)
         {
-            var item = restaurant.AddMenuItem(unavailable, Money.Create(30m).Value).Value;
-            restaurant.MarkUnavailable(item.Id);
+            var item = restaurant.AddMenuItem(TestAuth.OwnerId, unavailable, Money.Create(30m).Value).Value;
+            restaurant.MarkUnavailable(TestAuth.OwnerId, item.Id);
         }
         db.Restaurants.Add(restaurant);
         await db.SaveChangesAsync(Ct);

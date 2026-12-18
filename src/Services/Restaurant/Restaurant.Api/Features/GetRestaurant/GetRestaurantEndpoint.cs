@@ -10,5 +10,6 @@ internal static class GetRestaurantEndpoint
         {
             var result = await sender.Send(new GetRestaurantQuery(restaurantId), ct);
             return result.IsSuccess ? Results.Ok(result.Value) : result.ToProblem();
-        });
+        })
+        .AllowAnonymous(); // okuma herkese açık (ADR-0015)
 }

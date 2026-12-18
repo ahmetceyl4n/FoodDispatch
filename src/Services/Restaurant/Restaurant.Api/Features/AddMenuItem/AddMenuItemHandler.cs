@@ -20,7 +20,7 @@ internal sealed class AddMenuItemHandler(RestaurantDbContext db) : IRequestHandl
         if (price.IsFailure)
             return Result.Failure<Guid>(price.Error);
 
-        var item = restaurant.AddMenuItem(command.Name, price.Value);
+        var item = restaurant.AddMenuItem(command.ActorId, command.Name, price.Value);
         if (item.IsFailure)
             return Result.Failure<Guid>(item.Error);
 

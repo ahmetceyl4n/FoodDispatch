@@ -8,6 +8,8 @@ namespace Restaurant.Domain.Restaurants
     {
         private readonly List<MenuItem> _menu = [];
 
+        // Restoranı açan kullanıcı (token'daki "sub"). Yazma işlemlerini sadece o yapabilir (ADR-0017).
+        public Guid OwnerId { get; private set; }
         public string Name { get; private set; }
         // Konum ve teslimat bölgesi PostGIS'te saklanır (ADR-0011). SRID 4326: GPS koordinatları, X = boylam, Y = enlem.
         public Point Location { get; private set; }
@@ -17,9 +19,10 @@ namespace Restaurant.Domain.Restaurants
         public bool IsArchived { get; private set; }
         public IReadOnlyList<MenuItem> Menu => _menu.AsReadOnly();
 
-        private Restaurant(Guid id, string name, Point location, Polygon deliveryZone)
+        private Restaurant(Guid id, Guid ownerId, string name, Point location, Polygon deliveryZone)
         {
             Id = id;
+            OwnerId = ownerId;
             Name = name;
             Location = location;
             DeliveryZone = deliveryZone;
@@ -35,8 +38,12 @@ namespace Restaurant.Domain.Restaurants
         }
 
 
-        public static Result<Restaurant> Create(string name, Point location, Polygon deliveryZone)
+        public static Result<Restaurant> Create(Guid ownerId, string name, Point location, Polygon deliveryZone)
         {
+            // Guid.Empty "sahip yok" demek: handler'daki bir hata sahipsiz restoran oluşturmasın.
+            if (ownerId == Guid.Empty)
+                return Result.Failure<Restaurant>(RestaurantErrors.EmptyOwner);
+
             if (string.IsNullOrWhiteSpace(name))
                 return Result.Failure<Restaurant>(RestaurantErrors.EmptyName);
 
@@ -46,15 +53,18 @@ namespace Restaurant.Domain.Restaurants
 
             // NTS şekilleri değiştirilebilir; dışarıdaki referans sonradan oynanırsa aggregate etkilenmesin diye kopya saklanır.
             var restaurant = new Restaurant(
-                Guid.NewGuid(), name.Trim(), (Point)location.Copy(), (Polygon)deliveryZone.Copy());
+                Guid.NewGuid(), ownerId, name.Trim(), (Point)location.Copy(), (Polygon)deliveryZone.Copy());
 
             // Id ancak nesne oluşunca belli; event bu yüzden constructor'dan sonra üretilir.
             restaurant.Raise(new RestaurantCreated(restaurant.Id, DateTimeOffset.UtcNow));
             return Result.Success(restaurant);
         }
 
-        public Result Rename(string name)
+        public Result Rename(Guid actorId, string name)
         {
+            if (!IsOwner(actorId))
+                return Result.Failure(RestaurantErrors.NotOwner);
+
             if (string.IsNullOrWhiteSpace(name))
                 return Result.Failure(RestaurantErrors.EmptyName);
 
@@ -69,8 +79,11 @@ namespace Restaurant.Domain.Restaurants
         }
 
         // Konum ve bölge birlikte değişir: "konum bölgenin içinde" kuralı ikisine birden bakar.
-        public Result Relocate(Point location, Polygon deliveryZone)
+        public Result Relocate(Guid actorId, Point location, Polygon deliveryZone)
         {
+            if (!IsOwner(actorId))
+                return Result.Failure(RestaurantErrors.NotOwner);
+
             var placeCheck = ValidatePlace(location, deliveryZone);
             if (placeCheck.IsFailure)
                 return placeCheck;
@@ -83,8 +96,11 @@ namespace Restaurant.Domain.Restaurants
 
         // Arşivlenen restoran sipariş almasın diye kapanır. Tekrar çağrılırsa bir şey değişmez.
         // Açık restoran arşivlenince ayrıca RestaurantClosed üretilmez: okuyan taraf güncel durumu okur.
-        public Result Archive()
+        public Result Archive(Guid actorId)
         {
+            if (!IsOwner(actorId))
+                return Result.Failure(RestaurantErrors.NotOwner);
+
             if (IsArchived)
                 return Result.Success();
 
@@ -95,8 +111,11 @@ namespace Restaurant.Domain.Restaurants
         }
 
         // Arşivden çıkan restoran kapalı kalır; açmak ayrı bir karar (Open).
-        public Result Unarchive()
+        public Result Unarchive(Guid actorId)
         {
+            if (!IsOwner(actorId))
+                return Result.Failure(RestaurantErrors.NotOwner);
+
             if (!IsArchived)
                 return Result.Success();
 
@@ -129,8 +148,15 @@ namespace Restaurant.Domain.Restaurants
             !double.IsNaN(longitude) && !double.IsNaN(latitude) &&
             longitude is >= -180 and <= 180 && latitude is >= -90 and <= 90;
 
-        public Result<MenuItem> AddMenuItem(string name, Money price)
+        // Her yazma metodunun ilk kontrolü (ADR-0017). Diğer kurallardan önce çalışır: sahibi olmayan,
+        // restoran hakkında başka bir bilgi (arşivli mi, şu ürün var mı) öğrenmesin.
+        private bool IsOwner(Guid actorId) => actorId == OwnerId;
+
+        public Result<MenuItem> AddMenuItem(Guid actorId, string name, Money price)
         {
+            if (!IsOwner(actorId))
+                return Result.Failure<MenuItem>(RestaurantErrors.NotOwner);
+
             if (string.IsNullOrWhiteSpace(name))
                 return Result.Failure<MenuItem>(RestaurantErrors.EmptyName);
 
@@ -149,8 +175,11 @@ namespace Restaurant.Domain.Restaurants
             return Result.Success(item);
         }
 
-        public Result Open()
+        public Result Open(Guid actorId)
         {
+            if (!IsOwner(actorId))
+                return Result.Failure(RestaurantErrors.NotOwner);
+
             if (IsOpen)
                 return Result.Success();
 
@@ -165,8 +194,11 @@ namespace Restaurant.Domain.Restaurants
             return Result.Success();
         }
 
-        public Result Close()
+        public Result Close(Guid actorId)
         {
+            if (!IsOwner(actorId))
+                return Result.Failure(RestaurantErrors.NotOwner);
+
             if (!IsOpen)
                 return Result.Success();
 
@@ -175,8 +207,11 @@ namespace Restaurant.Domain.Restaurants
             return Result.Success();
         }
 
-        public Result MarkUnavailable(Guid menuItemId)
+        public Result MarkUnavailable(Guid actorId, Guid menuItemId)
         {
+            if (!IsOwner(actorId))
+                return Result.Failure(RestaurantErrors.NotOwner);
+
             var item = _menu.Find(i => i.Id == menuItemId);
             if (item is null)
                 return Result.Failure(RestaurantErrors.MenuItemNotFound);
@@ -192,8 +227,11 @@ namespace Restaurant.Domain.Restaurants
             return Result.Success();
         }
 
-        public Result MarkAvailable(Guid menuItemId)
+        public Result MarkAvailable(Guid actorId, Guid menuItemId)
         {
+            if (!IsOwner(actorId))
+                return Result.Failure(RestaurantErrors.NotOwner);
+
             var item = _menu.Find(i => i.Id == menuItemId);
             if (item is null)
                 return Result.Failure(RestaurantErrors.MenuItemNotFound);
@@ -206,8 +244,11 @@ namespace Restaurant.Domain.Restaurants
             return Result.Success();
         }
 
-        public Result ChangePrice(Guid menuItemId, Money newPrice)
+        public Result ChangePrice(Guid actorId, Guid menuItemId, Money newPrice)
         {
+            if (!IsOwner(actorId))
+                return Result.Failure(RestaurantErrors.NotOwner);
+
             var item = _menu.Find(i => i.Id == menuItemId);
             if (item is null)
                 return Result.Failure(RestaurantErrors.MenuItemNotFound);

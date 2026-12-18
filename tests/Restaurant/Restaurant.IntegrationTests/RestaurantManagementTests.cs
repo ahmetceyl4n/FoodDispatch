@@ -12,7 +12,7 @@ namespace Restaurant.IntegrationTests;
 [Collection(RestaurantApiTestGroup.Name)]
 public sealed class RestaurantManagementTests(RestaurantApiFactory factory)
 {
-    private readonly HttpClient _client = factory.CreateClient();
+    private readonly HttpClient _client = factory.CreateClient().AsOwner();
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     // Eskişehir ve Bursa: diğer testlerin bölgeleriyle çakışmasın.

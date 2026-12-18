@@ -16,6 +16,7 @@ internal sealed class RelocateRestaurantHandler(RestaurantDbContext db) : IReque
             return Result.Failure(RestaurantErrors.RestaurantNotFound);
 
         var result = restaurant.Relocate(
+            command.ActorId,
             Wgs84.Point(command.Latitude, command.Longitude),
             Wgs84.Polygon(command.DeliveryZone));
         if (result.IsFailure)

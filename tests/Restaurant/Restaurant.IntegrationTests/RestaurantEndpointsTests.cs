@@ -10,7 +10,7 @@ namespace Restaurant.IntegrationTests;
 [Collection(RestaurantApiTestGroup.Name)]
 public sealed class RestaurantEndpointsTests(RestaurantApiFactory factory)
 {
-    private readonly HttpClient _client = factory.CreateClient();
+    private readonly HttpClient _client = factory.CreateClient().AsOwner();
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     private sealed record IdResponse(Guid Id);

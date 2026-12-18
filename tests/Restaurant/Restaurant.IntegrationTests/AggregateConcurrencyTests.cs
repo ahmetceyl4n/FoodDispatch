@@ -19,8 +19,8 @@ public sealed class AggregateConcurrencyTests(RestaurantApiFactory factory)
         Guid restaurantId, itemId;
         await using (var setup = factory.CreateDbContext())
         {
-            var restaurant = RestaurantAggregate.Create("Kofteci", TestZones.Point(40.99, 29.03), TestZones.Kadikoy()).Value;
-            itemId = restaurant.AddMenuItem("Lahmacun", Money.Create(100m).Value).Value.Id;
+            var restaurant = RestaurantAggregate.Create(TestAuth.OwnerId, "Kofteci", TestZones.Point(40.99, 29.03), TestZones.Kadikoy()).Value;
+            itemId = restaurant.AddMenuItem(TestAuth.OwnerId, "Lahmacun", Money.Create(100m).Value).Value.Id;
             setup.Restaurants.Add(restaurant);
             await setup.SaveChangesAsync(Ct);
             restaurantId = restaurant.Id;
@@ -34,8 +34,8 @@ public sealed class AggregateConcurrencyTests(RestaurantApiFactory factory)
 
         // Ali restoranı açıyor (kök satır değişir). Ayşe son ürünü kapatıyor (sadece menu_items satırı değişir).
         // Her biri kendi kopyasında kuralı geçiyor: Ali'ninkinde ürün satışta, Ayşe'ninkinde restoran kapalı.
-        forAli.Open().IsSuccess.Should().BeTrue();
-        forAyse.MarkUnavailable(itemId).IsSuccess.Should().BeTrue();
+        forAli.Open(TestAuth.OwnerId).IsSuccess.Should().BeTrue();
+        forAyse.MarkUnavailable(TestAuth.OwnerId, itemId).IsSuccess.Should().BeTrue();
 
         await ali.SaveChangesAsync(Ct);
         var saveAyse = () => ayse.SaveChangesAsync(Ct);
@@ -51,8 +51,8 @@ public sealed class AggregateConcurrencyTests(RestaurantApiFactory factory)
         Guid restaurantId, itemId;
         await using (var setup = factory.CreateDbContext())
         {
-            var restaurant = RestaurantAggregate.Create("Kofteci", TestZones.Point(40.99, 29.03), TestZones.Kadikoy()).Value;
-            itemId = restaurant.AddMenuItem("Lahmacun", Money.Create(100m).Value).Value.Id;
+            var restaurant = RestaurantAggregate.Create(TestAuth.OwnerId, "Kofteci", TestZones.Point(40.99, 29.03), TestZones.Kadikoy()).Value;
+            itemId = restaurant.AddMenuItem(TestAuth.OwnerId, "Lahmacun", Money.Create(100m).Value).Value.Id;
             setup.Restaurants.Add(restaurant);
             await setup.SaveChangesAsync(Ct);
             restaurantId = restaurant.Id;
@@ -63,7 +63,7 @@ public sealed class AggregateConcurrencyTests(RestaurantApiFactory factory)
         await using (var db = factory.CreateDbContext())
         {
             var restaurant = await db.Restaurants.SingleAsync(r => r.Id == restaurantId, Ct);
-            restaurant.Rename("Kofteci Ali").IsSuccess.Should().BeTrue();
+            restaurant.Rename(TestAuth.OwnerId, "Kofteci Ali").IsSuccess.Should().BeTrue();
             await db.SaveChangesAsync(Ct);
         }
         (await VersionOf(restaurantId)).Should().Be(2);
@@ -72,7 +72,7 @@ public sealed class AggregateConcurrencyTests(RestaurantApiFactory factory)
         await using (var db = factory.CreateDbContext())
         {
             var restaurant = await db.Restaurants.SingleAsync(r => r.Id == restaurantId, Ct);
-            restaurant.MarkUnavailable(itemId).IsSuccess.Should().BeTrue();
+            restaurant.MarkUnavailable(TestAuth.OwnerId, itemId).IsSuccess.Should().BeTrue();
             await db.SaveChangesAsync(Ct);
         }
         (await VersionOf(restaurantId)).Should().Be(3);

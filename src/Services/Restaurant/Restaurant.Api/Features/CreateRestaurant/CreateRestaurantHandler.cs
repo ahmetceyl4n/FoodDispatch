@@ -12,6 +12,7 @@ internal sealed class CreateRestaurantHandler(RestaurantDbContext db)
     public async Task<Result<Guid>> Handle(CreateRestaurantCommand command, CancellationToken cancellationToken)
     {
         var restaurant = RestaurantAggregate.Create(
+            command.OwnerId,
             command.Name,
             Wgs84.Point(command.Latitude, command.Longitude),
             Wgs84.Polygon(command.DeliveryZone));

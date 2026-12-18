@@ -14,7 +14,7 @@ internal sealed class UpdateRestaurantDetailsHandler(RestaurantDbContext db) : I
         if (restaurant is null)
             return Result.Failure(RestaurantErrors.RestaurantNotFound);
 
-        var result = restaurant.Rename(command.Name);
+        var result = restaurant.Rename(command.ActorId, command.Name);
         if (result.IsFailure)
             return result;
 

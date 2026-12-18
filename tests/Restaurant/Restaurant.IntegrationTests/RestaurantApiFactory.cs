@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Restaurant.Api.Infrastructure.Persistence;
 using DotNet.Testcontainers.Builders;
@@ -47,6 +48,8 @@ public sealed class RestaurantApiFactory : WebApplicationFactory<Program>, IAsyn
         builder.UseSetting("Database:MigrateOnStartup", "true");
         // Testler kendi verisini kurar; appsettings.Development.json'daki seed kapatılır.
         builder.UseSetting("Database:SeedOnStartup", "false");
+        // Identity servisi yok: token'lar test anahtarıyla üretilip doğrulanır (TestAuth).
+        builder.ConfigureTestServices(TestAuth.UseTestJwt);
     }
 
     // Testlerin veritabanına doğrudan erişmesi için (ör. eşzamanlılık testi).

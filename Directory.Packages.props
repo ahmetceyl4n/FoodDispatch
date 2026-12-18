@@ -9,6 +9,14 @@
     <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="10.0.15" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.15" />
+    <!-- Kullanıcı ve rol tabloları, şifre hash'leme (ADR-0016). 10.0.15 güvenlik açığı içeriyor (GHSA-47j5-f64q-w7xc). -->
+    <PackageVersion Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.16" />
+    <!-- JWT üretmek (Identity) ve doğrulamak için; JwtSecurityTokenHandler'ın yerini alan JsonWebTokenHandler. -->
+    <PackageVersion Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.25.0" />
+    <!-- Gateway ve servislerde token doğrulaması (ADR-0015); Authority verilince anahtarı discovery + JWKS'ten alır. -->
+    <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.16" />
+    <!-- JsonWebTokens 8.25.0'ın getirdiği 10.0.2 güvenlik açığı içeriyor (GHSA-jhxf-6qff-p2jg); düzeltilmiş sürüme sabitlenir. -->
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
     <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
     <PackageVersion Include="EFCore.NamingConventions" Version="10.0.1" />
     <!-- PostGIS tiplerini EF Core'da kullanmak için; Npgsql ile aynı sürüm (ADR-0011). -->
@@ -21,6 +29,8 @@
     <PackageVersion Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="10.0.16" />
     <!-- Elasticsearch resmi .NET client'ı (ADR-0013). Client minor'ı sunucudan (9.5.7) yeni olmasın diye 9.5.x. -->
     <PackageVersion Include="Elastic.Clients.Elasticsearch" Version="9.5.4" />
+    <!-- API gateway: reverse proxy (plan, Aşama 1). -->
+    <PackageVersion Include="Yarp.ReverseProxy" Version="2.3.0" />
   </ItemGroup>
   <ItemGroup Label="Domain">
     <!-- Saf geometri kütüphanesi (Point, Polygon); veritabanına bağlanmaz, Domain'de serbest (ADR-0011). -->

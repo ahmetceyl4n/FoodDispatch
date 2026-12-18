@@ -14,7 +14,7 @@ internal sealed class ArchiveRestaurantHandler(RestaurantDbContext db) : IReques
         if (restaurant is null)
             return Result.Failure(RestaurantErrors.RestaurantNotFound);
 
-        var result = restaurant.Archive();
+        var result = restaurant.Archive(command.ActorId);
         if (result.IsFailure)
             return result;
 
