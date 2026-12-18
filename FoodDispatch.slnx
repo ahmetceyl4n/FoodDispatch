@@ -19,6 +19,9 @@
   <Folder Name="/tests/">
     <Project Path="tests/ArchitectureTests/ArchitectureTests.csproj" />
   </Folder>
+  <Folder Name="/tests/Gateway/">
+    <Project Path="tests/Gateway/Gateway.IntegrationTests/Gateway.IntegrationTests.csproj" />
+  </Folder>
   <Folder Name="/tests/Identity/">
     <Project Path="tests/Identity/Identity.IntegrationTests/Identity.IntegrationTests.csproj" />
   </Folder>

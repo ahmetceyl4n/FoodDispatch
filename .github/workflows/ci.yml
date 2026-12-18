@@ -114,7 +114,7 @@ jobs:
           dotnet-version: 10.0.x
       - run: dotnet build src/Gateway/Gateway.Api -c Release
       - name: Test
-        # Gateway test projesi bu adımın sonunda eklenecek; o zamana kadar bu adım atlanır.
+        # Docker gerekmez: gateway'in arkasında test içinde çalışan sahte bir servis var.
         run: |
           shopt -s nullglob
           projects=(tests/Gateway/*/*.csproj)
