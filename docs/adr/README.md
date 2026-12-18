@@ -48,3 +48,4 @@ Bu kararı hangi koşulda yeniden düşünürüz?
 | [0014](0014-aggregate-versiyon-sayaci.md) | Aggregate versiyonu: xmin yerine sayaç | Kabul edildi |
 | [0015](0015-jwt-gateway-ve-serviste-dogrulama.md) | JWT doğrulaması: hem gateway'de hem serviste | Kabul edildi |
 | [0016](0016-identity-servisi-asimetrik-imza.md) | Token üretimi: küçük bir Identity servisi, RSA ile imza | Kabul edildi |
+| [0017](0017-sahiplik-kontrolu-aggregate-icinde.md) | Restoran sahipliği kontrolü aggregate'in içinde | Kabul edildi |

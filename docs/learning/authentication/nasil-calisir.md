@@ -17,6 +17,20 @@
                            └────────┴── public key'i bir kez alır: Identity'nin /.well-known/jwks.json adresi
 ```
 
+**Tek akış, baştan sona (önce bunu oku):**
+
+| # | Ne oluyor | Nerede |
+| --- | --- | --- |
+| 1 | Kullanıcı e-posta + şifreyle login olur | `Identity: LoginHandler` |
+| 2 | Şifre doğruysa token üretilir, private key ile imzalanır | `Identity: TokenIssuer` |
+| 3 | İstemci her istekte token'ı `Authorization: Bearer ...` ile gönderir | İstemci |
+| 4 | Gateway route'a bakar: GET ise token istemez, yazma ise ister | `Gateway: appsettings.json` |
+| 5 | Gateway token'ı doğrular (public key'i Identity'nin JWKS adresinden bir kez alır) | `Gateway: Program.cs` |
+| 6 | Servis token'ı tekrar doğrular, sonra rol kontrolü yapar | `Restaurant: Program.cs`, endpoint |
+| 7 | Sahiplik kontrolünü aggregate yapar (ADR-0017) | `Restaurant.Domain` |
+
+**Fallback policy:** Endpoint hakkında hiçbir kural yazılmamışsa uygulanan varsayılan kural. Bizde "token gerekir". Açık olması gereken yerler `AllowAnonymous` (serviste) ya da `"AuthorizationPolicy": "anonymous"` (gateway'de) ile işaretlenir. Böylece korumayı unutmak açık kapı değil, 401 olur.
+
 Identity iki iş yapar: **kullanıcıyı tanır** (kayıt, login) ve **token imzalar**. Token'ı doğrulamak Identity'nin işi değil; doğrulayan herkes public key ile kendisi yapar, Identity'ye her istekte sormaz.
 
 ---
