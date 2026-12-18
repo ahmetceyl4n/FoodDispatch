@@ -18,7 +18,7 @@ internal sealed class ChangeMenuItemPriceHandler(RestaurantDbContext db) : IRequ
         if (price.IsFailure)
             return Result.Failure(price.Error);
 
-        var result = restaurant.ChangePrice(command.MenuItemId, price.Value);
+        var result = restaurant.ChangePrice(command.ActorId, command.MenuItemId, price.Value);
         if (result.IsFailure)
             return result;
 

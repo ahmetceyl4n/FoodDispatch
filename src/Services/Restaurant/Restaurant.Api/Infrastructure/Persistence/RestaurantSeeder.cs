@@ -10,6 +10,11 @@ namespace Restaurant.Api.Infrastructure.Persistence;
 // İsmi zaten veritabanında olan restoran tekrar eklenmez; uygulama her açıldığında güvenle çalışabilir.
 internal static partial class RestaurantSeeder
 {
+    // Örnek restoranların sahibi: Identity'nin seed ettiği owner@fooddispatch.local hesabı.
+    // Servisler birbirinin veritabanını göremediği için iki seed de bu sabit id'yi kullanır (IdentitySeeder.DevOwnerId).
+    // Compose'da owner@ ile login olan kullanıcı bu restoranları yönetebilir.
+    public static readonly Guid DevOwnerId = Guid.Parse("0d3c6a2e-5f1b-4c7a-9e8d-000000000001");
+
     private sealed record SeedRestaurant(
         string Name,
         double Latitude,
@@ -71,13 +76,13 @@ internal static partial class RestaurantSeeder
     private static RestaurantAggregate Build(SeedRestaurant seed)
     {
         var restaurant = Unwrap(RestaurantAggregate.Create(
-            seed.Name, Wgs84.Point(seed.Latitude, seed.Longitude), Wgs84.Polygon(seed.DeliveryZone)), seed.Name);
+            DevOwnerId, seed.Name, Wgs84.Point(seed.Latitude, seed.Longitude), Wgs84.Polygon(seed.DeliveryZone)), seed.Name);
 
         foreach (var (name, price) in seed.Menu)
-            Unwrap(restaurant.AddMenuItem(name, Unwrap(Money.Create(price), seed.Name)), seed.Name);
+            Unwrap(restaurant.AddMenuItem(DevOwnerId, name, Unwrap(Money.Create(price), seed.Name)), seed.Name);
 
         if (seed.Open)
-            Check(restaurant.Open(), seed.Name);
+            Check(restaurant.Open(DevOwnerId), seed.Name);
 
         return restaurant;
     }

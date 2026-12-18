@@ -30,7 +30,7 @@ public sealed class RestaurantCacheTests(RestaurantApiFactory factory)
     [Fact]
     public async Task Get_puts_restaurant_in_cache()
     {
-        var client = factory.CreateClient();
+        var client = factory.CreateClient().AsOwner();
         var id = await CreateOpenRestaurantAsync(client);
         var cache = factory.Services.GetRequiredService<IDistributedCache>();
 
@@ -42,7 +42,7 @@ public sealed class RestaurantCacheTests(RestaurantApiFactory factory)
     [Fact]
     public async Task Closing_removes_cached_copy_so_next_get_sees_closed()
     {
-        var client = factory.CreateClient();
+        var client = factory.CreateClient().AsOwner();
         var id = await CreateOpenRestaurantAsync(client);
 
         // Cache'e "AÇIK" olarak girer.
@@ -59,7 +59,7 @@ public sealed class RestaurantCacheTests(RestaurantApiFactory factory)
     {
         // Aynı uygulama, ama Redis adresi kimsenin dinlemediği bir port.
         await using var withoutRedis = factory.WithWebHostBuilder(b => b.UseSetting("ConnectionStrings:Redis", "localhost:1"));
-        var client = withoutRedis.CreateClient();
+        var client = withoutRedis.CreateClient().AsOwner();
 
         var id = await CreateOpenRestaurantAsync(client);
         (await client.PostAsync($"/restaurants/{id}/close", null, Ct)).StatusCode.Should().Be(HttpStatusCode.NoContent);

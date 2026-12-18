@@ -7,6 +7,8 @@ public static class RestaurantErrors
     // Validation: girdi bozuk (400)
     public static readonly Error EmptyName =
         Error.Validation("Restaurant.EmptyName", "Ad boş olamaz.");
+    public static readonly Error EmptyOwner =
+        Error.Validation("Restaurant.EmptyOwner", "Restoranın sahibi belirtilmeli.");
     public static readonly Error InvalidPrice =
         Error.Validation("Restaurant.InvalidPrice", "Fiyat sıfırdan büyük olmalı ve en fazla 2 ondalık basamak içermeli.");
     public static readonly Error InvalidCurrency =
@@ -35,4 +37,8 @@ public static class RestaurantErrors
         Error.NotFound("Restaurant.NotFound", "Restoran bulunamadı.");
     public static readonly Error MenuItemNotFound =
         Error.NotFound("Restaurant.MenuItemNotFound", "Menü ürünü bulunamadı.");
+
+    // Forbidden: kim olduğu belli ama bu işe yetkisi yok (403)
+    public static readonly Error NotOwner =
+        Error.Forbidden("Restaurant.NotOwner", "Bu restoranı sadece sahibi değiştirebilir.");
 }

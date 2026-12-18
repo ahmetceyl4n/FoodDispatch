@@ -16,5 +16,6 @@ internal static class SearchRestaurantsEndpoint
             var query = new SearchRestaurantsQuery(q, lat, lng, page ?? 1, pageSize ?? DefaultPageSize);
             var result = await sender.Send(query, ct);
             return result.IsSuccess ? Results.Ok(result.Value) : result.ToProblem();
-        });
+        })
+        .AllowAnonymous(); // okuma herkese açık (ADR-0015)
 }

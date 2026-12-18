@@ -62,6 +62,8 @@ services:
       ConnectionStrings__Elasticsearch: "http://elasticsearch:9200"
       Database__MigrateOnStartup: "true"        # Tek kopya çalıştığı için açılışta migration güvenli
       Database__SeedOnStartup: "true"           # Örnek İstanbul restoranları (sadece lokal)
+      Jwt__Authority: "http://identity-api:8080" # Public key buradan bulunur (discovery → JWKS)
+      Jwt__RequireHttpsMetadata: "false"        # İç ağ http; bulutta TLS ile true olacak
     # Port dışarı açılmaz: istekler sadece gateway üzerinden gelir (ADR-0015).
     depends_on:
       postgres:
@@ -97,6 +99,8 @@ services:
     environment:
       ReverseProxy__Clusters__restaurant__Destinations__primary__Address: "http://restaurant-api:8080"
       ReverseProxy__Clusters__identity__Destinations__primary__Address: "http://identity-api:8080"
+      Jwt__Authority: "http://identity-api:8080"
+      Jwt__RequireHttpsMetadata: "false"
     ports:
       - "5100:8080"
     depends_on:

@@ -7,6 +7,7 @@ namespace Restaurant.Api.Features.RelocateRestaurant;
 
 public sealed record RelocateRestaurantCommand(
     Guid RestaurantId,
+    Guid ActorId,
     double Latitude,
     double Longitude,
     IReadOnlyList<IReadOnlyList<double>> DeliveryZone) : IRequest<Result>, IInvalidatesCache

@@ -14,7 +14,7 @@ internal sealed class MarkMenuItemAvailableHandler(RestaurantDbContext db) : IRe
         if (restaurant is null)
             return Result.Failure(RestaurantErrors.RestaurantNotFound);
 
-        var result = restaurant.MarkAvailable(command.MenuItemId);
+        var result = restaurant.MarkAvailable(command.ActorId, command.MenuItemId);
         if (result.IsFailure)
             return result;
 

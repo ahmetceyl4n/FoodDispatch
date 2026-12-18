@@ -5,7 +5,7 @@ using Restaurant.Api.Infrastructure.Caching;
 
 namespace Restaurant.Api.Features.OpenRestaurant;
 
-public sealed record OpenRestaurantCommand(Guid RestaurantId) : IRequest<Result>, IInvalidatesCache
+public sealed record OpenRestaurantCommand(Guid RestaurantId, Guid ActorId) : IRequest<Result>, IInvalidatesCache
 {
     public IEnumerable<string> CacheKeys => [RestaurantCache.ById(RestaurantId)];
 }

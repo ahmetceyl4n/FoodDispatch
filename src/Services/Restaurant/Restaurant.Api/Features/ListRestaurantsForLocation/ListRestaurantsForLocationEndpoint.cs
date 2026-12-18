@@ -11,5 +11,6 @@ internal static class ListRestaurantsForLocationEndpoint
         {
             var result = await sender.Send(new ListRestaurantsForLocationQuery(lat, lng), ct);
             return result.IsSuccess ? Results.Ok(result.Value) : result.ToProblem();
-        });
+        })
+        .AllowAnonymous(); // okuma herkese açık (ADR-0015)
 }

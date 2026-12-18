@@ -16,7 +16,7 @@ namespace Restaurant.IntegrationTests;
 [Collection(RestaurantApiTestGroup.Name)]
 public sealed class RestaurantSearchTests(RestaurantApiFactory factory)
 {
-    private readonly HttpClient _client = factory.CreateClient();
+    private readonly HttpClient _client = factory.CreateClient().AsOwner();
     private static readonly TimeSpan WaitLimit = TimeSpan.FromSeconds(20);
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 

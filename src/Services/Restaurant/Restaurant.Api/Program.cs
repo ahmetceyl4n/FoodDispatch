@@ -1,3 +1,4 @@
+using BuildingBlocks.Infrastructure.Auth;
 using BuildingBlocks.Infrastructure.Behaviors;
 using BuildingBlocks.Infrastructure.Caching;
 using BuildingBlocks.Infrastructure.Http;
@@ -48,6 +49,9 @@ builder.Services.AddMediatR(cfg =>
 });
 builder.Services.AddValidatorsFromAssembly(typeof(Program).Assembly, includeInternalTypes: true);
 
+// Token doğrulaması (ADR-0015). Varsayılan kapalı: endpoint AllowAnonymous demiyorsa token gerekir.
+builder.Services.AddJwtAuthentication(builder.Configuration);
+
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ConcurrencyExceptionHandler>();
 builder.Services.AddHealthChecks();
@@ -82,12 +86,15 @@ app.UseExceptionHandler(new ExceptionHandlerOptions
 // Gövdesiz hata yanıtları (ör. bozuk JSON → 400) da ProblemDetails formatında döner.
 app.UseStatusCodePages();
 
+app.UseAuthentication();
+app.UseAuthorization();
+
 app.MapRestaurantEndpoints();
 
 // liveness: process ayakta mı? (Kubernetes'te pod'un yeniden başlatılıp başlatılmayacağına karar verir)
-app.MapHealthChecks("/health/live");
+app.MapHealthChecks("/health/live").AllowAnonymous();
 // readiness: trafik almaya hazır mı? (ileride Postgres ve Redis kontrolleri buraya eklenecek)
-app.MapHealthChecks("/health/ready");
+app.MapHealthChecks("/health/ready").AllowAnonymous();
 
 await app.RunAsync();
 

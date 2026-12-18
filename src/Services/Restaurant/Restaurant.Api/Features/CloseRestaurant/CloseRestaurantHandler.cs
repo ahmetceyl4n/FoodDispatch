@@ -14,7 +14,7 @@ internal sealed class CloseRestaurantHandler(RestaurantDbContext db) : IRequestH
         if (restaurant is null)
             return Result.Failure(RestaurantErrors.RestaurantNotFound);
 
-        var result = restaurant.Close();
+        var result = restaurant.Close(command.ActorId);
         if (result.IsFailure)
             return result;
 
