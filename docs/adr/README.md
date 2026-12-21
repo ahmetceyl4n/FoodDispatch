@@ -49,3 +49,4 @@ Bu kararı hangi koşulda yeniden düşünürüz?
 | [0015](0015-jwt-gateway-ve-serviste-dogrulama.md) | JWT doğrulaması: hem gateway'de hem serviste | Kabul edildi |
 | [0016](0016-identity-servisi-asimetrik-imza.md) | Token üretimi: küçük bir Identity servisi, RSA ile imza | Kabul edildi |
 | [0017](0017-sahiplik-kontrolu-aggregate-icinde.md) | Restoran sahipliği kontrolü aggregate'in içinde | Kabul edildi |
+| [0018](0018-siparis-sagasi-provizyon-ve-ayri-saga-durumu.md) | Sipariş sagası: provizyonlu ödeme ve ayrı saga durumu | Kabul edildi |
