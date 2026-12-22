@@ -32,6 +32,7 @@
   </Folder>
   <Folder Name="/tests/Ordering/">
     <Project Path="tests/Ordering/Ordering.IntegrationTests/Ordering.IntegrationTests.csproj" />
+    <Project Path="tests/Ordering/Ordering.UnitTests/Ordering.UnitTests.csproj" />
   </Folder>
   <Folder Name="/tests/Restaurant/">
     <Project Path="tests/Restaurant/Restaurant.IntegrationTests/Restaurant.IntegrationTests.csproj" />
