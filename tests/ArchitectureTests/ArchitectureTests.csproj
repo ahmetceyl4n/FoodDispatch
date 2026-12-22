@@ -10,6 +10,8 @@
   <ItemGroup>
     <!-- Denetlenecek assembly'ler test çıktısına kopyalansın diye referans veriliyor. -->
     <ProjectReference Include="..\..\src\BuildingBlocks\BuildingBlocks.Domain\BuildingBlocks.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Services\Ordering\Ordering.Domain\Ordering.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Services\Ordering\Ordering.Contracts\Ordering.Contracts.csproj" />
     <ProjectReference Include="..\..\src\Services\Restaurant\Restaurant.Domain\Restaurant.Domain.csproj" />
     <ProjectReference Include="..\..\src\Services\Restaurant\Restaurant.Contracts\Restaurant.Contracts.csproj" />
   </ItemGroup>

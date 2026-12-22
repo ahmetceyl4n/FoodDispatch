@@ -1,0 +1,36 @@
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Testcontainers.PostgreSql;
+using Xunit;
+
+namespace Ordering.IntegrationTests;
+
+// Gerçek bir Postgres container'ıyla uygulamayı ayağa kaldırır; açılışta migration çalışır.
+public sealed class OrderingApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
+{
+    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:18-alpine").Build();
+
+    public async ValueTask InitializeAsync()
+    {
+        await _postgres.StartAsync();
+        CreateClient().Dispose(); // uygulama açılır, migration uygulanır
+    }
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.UseSetting("ConnectionStrings:OrderingDb", _postgres.GetConnectionString());
+        builder.UseSetting("Database:MigrateOnStartup", "true");
+    }
+
+    public override async ValueTask DisposeAsync()
+    {
+        await base.DisposeAsync();
+        await _postgres.DisposeAsync();
+    }
+}
+
+[CollectionDefinition(Name)]
+public sealed class OrderingApiTestGroup : ICollectionFixture<OrderingApiFactory>
+{
+    public const string Name = "OrderingApi";
+}
