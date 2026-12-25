@@ -48,8 +48,8 @@ public sealed class GatewayFactory : WebApplicationFactory<Program>, IAsyncLifet
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        // Her iki cluster da sahte servise gider; aktif health check kapatılır (sahte serviste /health/ready yok).
-        foreach (var cluster in new[] { "restaurant", "identity" })
+        // Bütün cluster'lar sahte servise gider; aktif health check kapatılır (sahte serviste /health/ready yok).
+        foreach (var cluster in new[] { "restaurant", "identity", "ordering" })
         {
             builder.UseSetting($"ReverseProxy:Clusters:{cluster}:Destinations:primary:Address", _backendUrl);
             builder.UseSetting($"ReverseProxy:Clusters:{cluster}:HealthCheck:Active:Enabled", "false");

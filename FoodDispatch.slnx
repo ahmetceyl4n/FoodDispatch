@@ -11,6 +11,11 @@
   <Folder Name="/src/Services/Identity/">
     <Project Path="src/Services/Identity/Identity.Api/Identity.Api.csproj" />
   </Folder>
+  <Folder Name="/src/Services/Ordering/">
+    <Project Path="src/Services/Ordering/Ordering.Api/Ordering.Api.csproj" />
+    <Project Path="src/Services/Ordering/Ordering.Contracts/Ordering.Contracts.csproj" />
+    <Project Path="src/Services/Ordering/Ordering.Domain/Ordering.Domain.csproj" />
+  </Folder>
   <Folder Name="/src/Services/Restaurant/">
     <Project Path="src/Services/Restaurant/Restaurant.Api/Restaurant.Api.csproj" />
     <Project Path="src/Services/Restaurant/Restaurant.Contracts/Restaurant.Contracts.csproj" />
@@ -24,6 +29,10 @@
   </Folder>
   <Folder Name="/tests/Identity/">
     <Project Path="tests/Identity/Identity.IntegrationTests/Identity.IntegrationTests.csproj" />
+  </Folder>
+  <Folder Name="/tests/Ordering/">
+    <Project Path="tests/Ordering/Ordering.IntegrationTests/Ordering.IntegrationTests.csproj" />
+    <Project Path="tests/Ordering/Ordering.UnitTests/Ordering.UnitTests.csproj" />
   </Folder>
   <Folder Name="/tests/Restaurant/">
     <Project Path="tests/Restaurant/Restaurant.IntegrationTests/Restaurant.IntegrationTests.csproj" />

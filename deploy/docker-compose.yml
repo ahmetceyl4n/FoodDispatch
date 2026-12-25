@@ -12,6 +12,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?deploy/.env dosyasında POSTGRES_PASSWORD tanımlı olmalı}
       RESTAURANT_DB_PASSWORD: ${RESTAURANT_DB_PASSWORD:?deploy/.env dosyasında RESTAURANT_DB_PASSWORD tanımlı olmalı}
       IDENTITY_DB_PASSWORD: ${IDENTITY_DB_PASSWORD:?deploy/.env dosyasında IDENTITY_DB_PASSWORD tanımlı olmalı}
+      ORDERING_DB_PASSWORD: ${ORDERING_DB_PASSWORD:?deploy/.env dosyasında ORDERING_DB_PASSWORD tanımlı olmalı}
     ports:
       - "5433:5432"
     volumes:
@@ -52,6 +53,71 @@ services:
       timeout: 10s
       retries: 30
 
+  # Servisler arası mesajlaşma: saga komutları ve olayları (ADR-0005, ADR-0018).
+  # KRaft modu: ZooKeeper yok, tek container hem broker hem controller.
+  kafka:
+    image: apache/kafka:4.4.0
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      # Üç kapı: INTERNAL container'lar için (kafka:9092), EXTERNAL makinendeki araçlar için
+      # (localhost:9094), CONTROLLER Kafka'nın kendi iç yönetimi için.
+      KAFKA_LISTENERS: INTERNAL://:9092,CONTROLLER://:9093,EXTERNAL://:9094
+      # Client'a "bana bundan sonra bu adresle bağlan" diye verilen adresler.
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:9092,EXTERNAL://localhost:9094
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT,EXTERNAL:PLAINTEXT  # SADECE lokal: şifresiz
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      # Tek broker: Kafka'nın kendi iç topic'leri 3 kopya isterse açılmaz.
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0   # Consumer katılınca 3 sn beklemesin (lokalde hız)
+      # Topic'ler sadece kafka-init ile açılır; yanlış yazılmış bir topic adı sessizce yeni topic açmasın.
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_HEAP_OPTS: "-Xms256m -Xmx512m"
+    ports:
+      - "9094:9094"
+    volumes:
+      - kafkadata:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+
+  # Topic'leri bir kez açıp çıkan yardımcı container. --if-not-exists: tekrar çalışması zararsız.
+  # 3 partition: bir servisin en fazla 3 kopyası aynı anda okuyabilir. Key = orderId.
+  kafka-init:
+    image: apache/kafka:4.4.0
+    depends_on:
+      kafka:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        for topic in ordering.events payment.commands payment.events restaurant.commands restaurant.events; do
+          /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists \
+            --topic "$$topic" --partitions 3 --replication-factor 1
+        done
+    restart: "no"
+
+  # SADECE lokal: Kafka'yı tarayıcıdan görmek için (http://localhost:8085).
+  # Topic'ler, mesajlar (key, partition, offset) ve consumer group'ların gecikmesi (lag).
+  kafka-ui:
+    image: kafbat/kafka-ui:v1.5.1
+    environment:
+      KAFKA_CLUSTERS_0_NAME: local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
+      DYNAMIC_CONFIG_ENABLED: "false"           # Ayarlar sadece buradan; arayüzden cluster eklenmesin
+    ports:
+      - "8085:8080"
+    depends_on:
+      kafka:
+        condition: service_healthy
+
   restaurant-api:
     build:
       context: ..                                # Directory.*.props ve BuildingBlocks'a erişmek için repo kökü
@@ -91,6 +157,23 @@ services:
       postgres:
         condition: service_healthy
 
+  # Sipariş ve saga (ADR-0018). Port dışarı açılmaz: istekler sadece gateway üzerinden gelir.
+  ordering-api:
+    build:
+      context: ..
+      dockerfile: src/Services/Ordering/Ordering.Api/Dockerfile
+    environment:
+      ConnectionStrings__OrderingDb: "Host=postgres;Database=ordering;Username=ordering_svc;Password=${ORDERING_DB_PASSWORD}"
+      Database__MigrateOnStartup: "true"
+      Jwt__Authority: "http://identity-api:8080"
+      Jwt__RequireHttpsMetadata: "false"
+      Services__Restaurant__BaseUrl: "http://restaurant-api:8080/"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      restaurant-api:
+        condition: service_started
+
   # Tek giriş noktası (YARP). Route'lar appsettings.json'da; burada sadece servis adresleri ezilir.
   gateway:
     build:
@@ -99,6 +182,7 @@ services:
     environment:
       ReverseProxy__Clusters__restaurant__Destinations__primary__Address: "http://restaurant-api:8080"
       ReverseProxy__Clusters__identity__Destinations__primary__Address: "http://identity-api:8080"
+      ReverseProxy__Clusters__ordering__Destinations__primary__Address: "http://ordering-api:8080"
       Jwt__Authority: "http://identity-api:8080"
       Jwt__RequireHttpsMetadata: "false"
     ports:
@@ -107,6 +191,8 @@ services:
       restaurant-api:
         condition: service_started
       identity-api:
+        condition: service_started
+      ordering-api:
         condition: service_started
 
 # Dosya olarak bağlanan gizli değerler; container içinde /run/secrets/<ad> olarak görünür.
@@ -117,3 +203,4 @@ secrets:
 volumes:
   pgdata:
   esdata:
+  kafkadata:

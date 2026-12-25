@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <!-- Lokal bağlantı dizesi user-secrets'ta durur, repoya girmez. -->
+    <UserSecretsId>fooddispatch-ordering-api</UserSecretsId>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+    <PackageReference Include="EFCore.NamingConventions" />
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
+    <!-- Teslimat bölgesi kontrolü (nokta poligonun içinde mi). Veritabanına girmez, sadece bellekte hesap. -->
+    <PackageReference Include="NetTopologySuite" />
+    <!-- Sadece migration üretmek için (dotnet ef); yayınlanan uygulamaya girmez. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Integration testleri internal tipleri (ör. RestaurantClient'ın handler'ını değiştirmek için) görebilsin. -->
+    <InternalsVisibleTo Include="Ordering.IntegrationTests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Ordering.Domain\Ordering.Domain.csproj" />
+    <ProjectReference Include="..\Ordering.Contracts\Ordering.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\BuildingBlocks.Infrastructure\BuildingBlocks.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

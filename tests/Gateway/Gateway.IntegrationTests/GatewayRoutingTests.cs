@@ -94,12 +94,36 @@ public sealed class GatewayRoutingTests(GatewayFactory factory)
     }
 
     [Fact]
+    public async Task Order_reads_need_a_token_too()
+    {
+        // Restoranların aksine siparişler kişiye özel: okumak da giriş ister.
+        using var client = factory.CreateClient();
+        var hitsBefore = factory.BackendHits;
+
+        var response = await client.GetAsync("/orders", Ct);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        factory.BackendHits.Should().Be(hitsBefore);
+    }
+
+    [Fact]
+    public async Task Orders_with_a_valid_token_are_forwarded()
+    {
+        using var client = ClientWithToken(Token(GatewayFactory.Key));
+
+        var response = await client.PostAsync("/orders", null, Ct);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await response.Content.ReadFromJsonAsync<EchoResponse>(Ct))!.Path.Should().Be("/orders");
+    }
+
+    [Fact]
     public async Task Unknown_paths_are_not_forwarded()
     {
         using var client = factory.CreateClient();
         var hitsBefore = factory.BackendHits;
 
-        var response = await client.GetAsync("/orders", Ct);
+        var response = await client.GetAsync("/couriers", Ct); // kurye servisi Aşama 4'te gelecek
 
         // Eşleşen route yok. Fallback policy endpoint'i olmayan isteğe de uygulanır: anonim istemci 401 alır,
         // gateway'in hangi yolları bildiğini öğrenemez. İstek hiçbir servise gitmez.

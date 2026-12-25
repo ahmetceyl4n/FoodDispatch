@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Diğer servislerin dinlediği olaylar (OrderConfirmed, OrderCancelled; ADR-0018). -->
+</Project>

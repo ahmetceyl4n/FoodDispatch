@@ -26,6 +26,13 @@ public class DomainLayerTests
     [
         "BuildingBlocks.Domain",
         "Restaurant.Domain",
+        "Ordering.Domain",
+    ];
+
+    public static TheoryData<string> Services =>
+    [
+        "Restaurant",
+        "Ordering",
     ];
 
     [Theory]
@@ -59,13 +66,14 @@ public class DomainLayerTests
         Assert.Empty(violations);
     }
 
-    [Fact]
-    public void Contracts_do_not_depend_on_domain()
+    [Theory]
+    [MemberData(nameof(Services))]
+    public void Contracts_do_not_depend_on_domain(string service)
     {
         // Contracts diğer servislere açılan yüzdür; iç modeli (Domain) sızdırmamalı.
-        var result = Types.InAssembly(Assembly.Load("Restaurant.Contracts"))
+        var result = Types.InAssembly(Assembly.Load($"{service}.Contracts"))
             .ShouldNot()
-            .HaveDependencyOn("Restaurant.Domain")
+            .HaveDependencyOn($"{service}.Domain")
             .GetResult();
 
         Assert.True(result.IsSuccessful);

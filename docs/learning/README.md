@@ -7,6 +7,18 @@ Projede öğrendiklerim konu konu. Her konu klasöründe:
 
 Bildiğim ve bilmediğim konuların listesi `topics.md` (yerel, repoda yok).
 
+## Mülakatta cevap kalıbı
+
+Her cevabı üç adımla kur; üçüncüsü en çok atlanan, mülakatçının asıl aradığı kısım:
+
+1. **Ne yaptım:** tek cümle.
+2. **Neden:** alternatifi neydi, neden onu seçmedim.
+3. **En kötü durumda ne olur:** ne bozulur, ne kadar sürer, neyle sınırlanıyor.
+
+> Örnek (cache): "Değişiklikte cache'i siliyorum, çünkü güncellemekten daha basit ve hataya daha az açık. En kötü durumda silme başarısız olur ya da yarış durumu çıkar; müşteri eski fiyatı en fazla 10 dakika görür, TTL bunu sınırlıyor."
+
+Sayı varsa sayıyı söyle (10 dakika, ~7 ms); tahmin değil, ölçüm.
+
 | Konu | Ne var | Dosyalar |
 | --- | --- | --- |
 | [Elasticsearch](elasticsearch/) | Elasticsearch, Türkçe analyzer, mapping, reindex ve alias, sadece id taşıyan event | [notlar](elasticsearch/notlar.md) · [nasıl çalışır](elasticsearch/nasil-calisir.md) |
@@ -16,6 +28,8 @@ Bildiğim ve bilmediğim konuların listesi `topics.md` (yerel, repoda yok).
 | [Geospatial](geospatial/) | PostGIS, teslimat bölgesi, NTS | [notlar](geospatial/notlar.md) |
 | [API Gateway](api-gateway/) | YARP, route/cluster, gateway'in görevleri | [notlar](api-gateway/notlar.md) |
 | [Authentication](authentication/) | JWT nerede doğrulanır, RSA ve JWKS, ASP.NET Identity, login güvenliği | [notlar](authentication/notlar.md) · [nasıl çalışır](authentication/nasil-calisir.md) |
+| [Kafka](kafka/) | Parçalar (topic, partition, key, consumer group), key ile sıra ve onu bozan durumlar, competing consumers | [notlar](kafka/notlar.md) |
+| [Saga](saga/) | Orchestration ve orkestratörün yeri, provizyonlu ödeme, tahsilat hatası, ayrı saga durumu, komut ve olay | [notlar](saga/notlar.md) |
 | [General](general/) | Monorepo, CI, factory method, doğrulama, EF constructor | [notlar](general/notlar.md) |
 
 ## Not şablonu
