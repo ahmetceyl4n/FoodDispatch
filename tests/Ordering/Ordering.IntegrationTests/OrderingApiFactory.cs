@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
+using Ordering.Api.Infrastructure.Persistence;
 using Testcontainers.PostgreSql;
 using Xunit;
 
@@ -21,6 +23,10 @@ public sealed class OrderingApiFactory : WebApplicationFactory<Program>, IAsyncL
         builder.UseSetting("ConnectionStrings:OrderingDb", _postgres.GetConnectionString());
         builder.UseSetting("Database:MigrateOnStartup", "true");
     }
+
+    // Testlerin veritabanına doğrudan erişmesi için (ör. eşleme ve eşzamanlılık testleri).
+    public OrderingDbContext CreateDbContext() =>
+        Services.CreateScope().ServiceProvider.GetRequiredService<OrderingDbContext>();
 
     public override async ValueTask DisposeAsync()
     {

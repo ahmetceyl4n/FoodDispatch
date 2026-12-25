@@ -14,6 +14,13 @@ public sealed class OrderItem : Entity<Guid>
         Quantity = quantity;
     }
 
+    // Sadece EF Core için.
+    private OrderItem()
+    {
+        Name = null!;
+        UnitPrice = null!;
+    }
+
     public Guid MenuItemId { get; }
     public string Name { get; }
     public Money UnitPrice { get; } // Snapshot: sipariş anındaki fiyat (ADR-0005)

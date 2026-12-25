@@ -1,4 +1,6 @@
 using BuildingBlocks.Infrastructure.Auth;
+using BuildingBlocks.Infrastructure.Persistence;
+using BuildingBlocks.Infrastructure.Persistence.Outbox;
 using Microsoft.EntityFrameworkCore;
 using Ordering.Api.Infrastructure.Persistence;
 
@@ -6,7 +8,10 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<OrderingDbContext>(options => options
     .UseNpgsql(builder.Configuration.GetConnectionString("OrderingDb"))
-    .UseSnakeCaseNamingConvention()); // OrderItem → order_items
+    .UseSnakeCaseNamingConvention() // OrderItem → order_items
+    .AddInterceptors(
+        new OutboxInterceptor(),             // önce: event'ler outbox satırına çevrilir (ADR-0013)
+        new AggregateVersionInterceptor())); // sonra: aggregate seviyesinde concurrency (ADR-0009)
 
 // Token doğrulaması (ADR-0015). Varsayılan kapalı: endpoint AllowAnonymous demiyorsa token gerekir.
 // Sipariş vermek her zaman giriş ister; Ordering'de anonim endpoint olmayacak (health hariç).

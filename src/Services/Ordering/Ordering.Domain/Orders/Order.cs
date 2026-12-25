@@ -23,6 +23,13 @@ public sealed class Order : AggregateRoot<Guid>
         PlacedAt = placedAt;
     }
 
+    // Sadece EF Core için: veritabanından okurken nesneyi bununla kurar, alanları sonra doldurur.
+    private Order()
+    {
+        DeliveryAddress = null!;
+        Total = null!;
+    }
+
     public Guid CustomerId { get; }
     public Guid RestaurantId { get; }
     public DeliveryAddress DeliveryAddress { get; }
