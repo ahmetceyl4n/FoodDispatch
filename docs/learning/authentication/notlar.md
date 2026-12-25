@@ -25,6 +25,13 @@ JWT ile kimlik doğrulama: kim üretir, kim doğrular (ADR-0015, ADR-0016).
 
 ---
 
+## Servisten servise kimlik: client credentials (adım 2, 2026-12-25)
+- Ne: OAuth2 akışı. Ortada kullanıcı yokken servis kendi adına (client id + secret ile) Identity'den token alır ve çağrıda Bearer olarak gösterir. Token'daki kimlik kullanıcı değil servistir; yetki scope ile verilir (ör. `restaurant.read`).
+- İki durumu ayır: **kullanıcı adına** çağrıda kullanıcının token'ı iletilir (token forwarding); **servisin kendi adına** yaptığı çağrıda (arka plan işi, saga adımı) client credentials ile alınmış servis token'ı kullanılır.
+- Neden kullanmadık: servisler arası tek senkron çağrı (Ordering → Restaurant fiyat okuma) zaten public bir endpoint (ADR-0019). Geri kalan iletişim Kafka üzerinden; orada HTTP token'ı yok, güvenlik ağ ve Kafka ACL'leriyle sağlanır.
+- Alternatifler: mTLS / service mesh (kimliği sertifika taşır, uygulama kodu değişmez; Kubernetes'te gelebilir). Sadece ağ izolasyonu ("iç ağdan gelen güvenilirdir"): tek başına zayıf, ağa giren her şey her servisi çağırabilir.
+- Ne zaman eklenir: public olmayan ilk senkron servis çağrısında (ör. fiyatı cache'siz soran iç endpoint ya da Payment'a REST ile durum sorma).
+
 ## Mülakatta sistemi anlatmak
 
 **30 saniyelik özet (ilk cevap):**
@@ -65,3 +72,7 @@ JWT ile kimlik doğrulama: kim üretir, kim doğrular (ADR-0015, ADR-0016).
 - "Bearer ne demek, token çalınırsa ne olur?" Taşıyan kullanır; sunucu token'ı kimin gösterdiğine bakmaz. Çalınırsa süresi dolana kadar (60 dk) geçerli. Önlem: HTTPS, kısa ömür; gerçek sistemde kısa access token + refresh token + iptal.
 - "Token'a e-postayı ya da kullanıcının restoran id'sini neden koymadın?" Payload şifreli değil, herkes okur: kişisel veri gezmesin. İş verisi değişebilir; token'da 60 dk eski kalır. Servis ihtiyacı olanı kendi verisinden `sub` ile bulur.
 - "Issuer ve audience appsettings'te açık yazıyor, sorun değil mi?" Değil; zaten her token'ın içinde açıkça yazıyorlar. Güvenliği imza sağlar. Gizli olan private key; o commit edilmiyor, Compose secret olarak bağlanıyor.
+
+**Servisten servise kimlik: client credentials**
+
+- "Bir servis başka bir servisi çağırırken kimliğini nasıl kanıtlar?" Kullanıcı adına çağırıyorsa kullanıcının token'ını iletir. Kendi adına çağırıyorsa client credentials ile Identity'den servis token'ı alır ve onu gösterir; karşı taraf token'ı normal JWT gibi doğrular, yetkiyi scope'tan okur. Alternatifi mTLS: kimliği sertifika taşır. Biz servisler arasında Kafka kullandığımız ve tek senkron çağrı public olduğu için henüz gerekmedi.

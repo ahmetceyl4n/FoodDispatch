@@ -50,3 +50,4 @@ Bu kararı hangi koşulda yeniden düşünürüz?
 | [0016](0016-identity-servisi-asimetrik-imza.md) | Token üretimi: küçük bir Identity servisi, RSA ile imza | Kabul edildi |
 | [0017](0017-sahiplik-kontrolu-aggregate-icinde.md) | Restoran sahipliği kontrolü aggregate'in içinde | Kabul edildi |
 | [0018](0018-siparis-sagasi-provizyon-ve-ayri-saga-durumu.md) | Sipariş sagası: provizyonlu ödeme ve ayrı saga durumu | Kabul edildi |
+| [0019](0019-siparis-fiyati-public-restoran-endpointinden.md) | Sipariş anında fiyat Restaurant'ın public, cache'li endpoint'inden alınır | Kabul edildi |
