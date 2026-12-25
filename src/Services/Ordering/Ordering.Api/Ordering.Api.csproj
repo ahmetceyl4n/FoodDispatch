@@ -6,8 +6,15 @@
   <ItemGroup>
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
     <PackageReference Include="EFCore.NamingConventions" />
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
+    <!-- Teslimat bölgesi kontrolü (nokta poligonun içinde mi). Veritabanına girmez, sadece bellekte hesap. -->
+    <PackageReference Include="NetTopologySuite" />
     <!-- Sadece migration üretmek için (dotnet ef); yayınlanan uygulamaya girmez. -->
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Integration testleri internal tipleri (ör. RestaurantClient'ın handler'ını değiştirmek için) görebilsin. -->
+    <InternalsVisibleTo Include="Ordering.IntegrationTests" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Ordering.Domain\Ordering.Domain.csproj" />

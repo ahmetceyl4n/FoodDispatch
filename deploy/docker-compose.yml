@@ -167,9 +167,12 @@ services:
       Database__MigrateOnStartup: "true"
       Jwt__Authority: "http://identity-api:8080"
       Jwt__RequireHttpsMetadata: "false"
+      Services__Restaurant__BaseUrl: "http://restaurant-api:8080/"
     depends_on:
       postgres:
         condition: service_healthy
+      restaurant-api:
+        condition: service_started
 
   # Tek giriş noktası (YARP). Route'lar appsettings.json'da; burada sadece servis adresleri ezilir.
   gateway:
